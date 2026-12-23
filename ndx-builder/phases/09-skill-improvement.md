@@ -38,9 +38,9 @@ Prioritize changes that would have the most impact — focus on things that caus
 ```bash
 # Clone the skills repo (or use existing clone)
 cd /tmp
-git clone https://github.com/catalystneuro/claude-skills-repo.git claude-skills-repo-pr 2>/dev/null || \
-    (cd claude-skills-repo-pr && git fetch origin && git checkout main && git pull)
-cd claude-skills-repo-pr
+git clone https://github.com/NeurodataWithoutBorders/nwb-skills.git nwb-skills-pr 2>/dev/null || \
+    (cd nwb-skills-pr && git fetch origin && git checkout main && git pull)
+cd nwb-skills-pr
 
 # Create a branch
 git checkout -b improve-ndx-builder-from-<extension-name>
