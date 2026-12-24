@@ -89,11 +89,11 @@ which uv || (curl -LsSf https://astral.sh/uv/install.sh | sh)
 
 # Create venv in the conversion repo
 cd <repo_dir>
-uv venv
+uv venv --python 3.12  # NeuroConv needs 3.11 or later, and 3.12 or later to write Zarr
 source .venv/bin/activate  # or: source <repo_dir>/.venv/bin/activate
 
 # Install base dependencies (neuroconv brings pynwb, h5py, pandas, pyyaml)
-uv pip install neuroconv dandi nwbinspector remfile
+uv pip install "neuroconv>=0.11.0" dandi nwbinspector remfile
 ```
 
 Format readers (spikeinterface, roiextractors, and their backends) come from NeuroConv

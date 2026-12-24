@@ -7,6 +7,7 @@ code blocks verbatim, so the tests exercise exactly what the skill ships.
 import os
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -50,11 +51,10 @@ def one(path, language, marker):
 @pytest.fixture(scope="session")
 def doc():
     return dict(
-        helper=one(KNOWLEDGE, "python", "def add_external_resources"),
-        hook=one(KNOWLEDGE, "python", "class <ConversionName>NWBConverter"),
+        load=one(KNOWLEDGE, "python", 'metadata["ExternalResources"] = load_dict_from_file'),
         check=one(KNOWLEDGE, "python", "In external_resources.yaml but not written"),
         anatomy=one(KNOWLEDGE, "python", "herd.add_ref(\n    container=nwbfile.subject"),
-        import_check=one(KNOWLEDGE, "bash", "import neuroconv.tools.external_resources"),
+        direct=one(KNOWLEDGE, "python", "import add_external_resources_to_nwbfile"),
         listing=one(KNOWLEDGE, "python", "location column:"),
         multi=one(KNOWLEDGE, "python", "herd.to_zip("),
         phase_yaml=one(PHASE, "yaml", "species:"),
@@ -70,13 +70,15 @@ def package(tmp_path, doc, monkeypatch):
     package_path.mkdir(parents=True)
     (package_path.parent / "__init__.py").write_text("")
     (package_path / "__init__.py").write_text("")
-    (package_path / "external_resources.py").write_text(doc["helper"])
-    hook = doc["hook"].replace("<ConversionName>", "Toy")
-    hook = hook.replace(
-        "class ToyNWBConverter(NWBConverter):\n",
-        "from .interfaces import INTERFACES\n\n\nclass ToyNWBConverter(NWBConverter):\n    data_interface_classes = INTERFACES\n",
+    (package_path / "toy_nwbconverter.py").write_text(
+        "from neuroconv import NWBConverter\n\nfrom .interfaces import INTERFACES\n\n\n"
+        "class ToyNWBConverter(NWBConverter):\n    data_interface_classes = INTERFACES\n"
     )
-    (package_path / "toy_nwbconverter.py").write_text(hook)
+    # The lines the skill adds to convert_session.py, wrapped so a test can call them
+    (package_path / "convert_session.py").write_text(
+        "from pathlib import Path\n\nfrom neuroconv.utils import load_dict_from_file\n\n\n"
+        "def load_terms(metadata):\n" + textwrap.indent(doc["load"], "    ")
+    )
     (package_path / "interfaces.py").write_text((Path(__file__).parent / "toy_interfaces.py").read_text())
     monkeypatch.syspath_prepend(str(tmp_path / "src"))
     for name in [module for module in sys.modules if module.startswith("toy_lab_to_nwb")]:
@@ -100,14 +102,12 @@ def meanings_doc():
 
 
 @pytest.fixture()
-def meanings_package(tmp_path, doc, meanings_doc, monkeypatch):
-    """A conversion package holding both Phase 6 helpers and the hook that calls them, verbatim."""
+def meanings_package(tmp_path, meanings_doc, monkeypatch):
+    """A conversion package holding the Phase 6 value-meanings helper and the converter, verbatim."""
     package_path = tmp_path / "src" / "toy_lab_to_nwb" / "toy"
     package_path.mkdir(parents=True)
     (package_path.parent / "__init__.py").write_text("")
     (package_path / "__init__.py").write_text("")
-    (package_path / "external_resources.py").write_text(doc["helper"])
-    (package_path / "external_resources.yaml").write_text(doc["phase_yaml"])
     (package_path / "value_meanings.py").write_text(meanings_doc["helper"])
     hook = meanings_doc["hook"].replace("<ConversionName>", "Toy")
     hook = hook.replace(

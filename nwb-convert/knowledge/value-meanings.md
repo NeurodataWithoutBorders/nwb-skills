@@ -193,9 +193,8 @@ def add_value_meanings(nwbfile: NWBFile, annotations: dict) -> None:
         nwbfile.add_lab_meta_data(HedLabMetaData(hed_schema_version=annotations["hed_schema_version"]))
 ```
 
-Call it from the converter, after the interfaces have added their data, so the tables exist.
-Phase 6 already added an `add_to_nwbfile` override for the HERD references; add the two
-lines to it:
+Call it from an `add_to_nwbfile` override in the converter, after the interfaces have added their data, so the
+tables exist:
 
 ```python
 from pathlib import Path
@@ -203,7 +202,6 @@ from pathlib import Path
 from neuroconv import NWBConverter
 from neuroconv.utils import load_dict_from_file
 
-from .external_resources import add_external_resources
 from .value_meanings import add_value_meanings
 
 
@@ -211,8 +209,6 @@ class <ConversionName>NWBConverter(NWBConverter):
 
     def add_to_nwbfile(self, nwbfile, metadata, conversion_options=None):
         super().add_to_nwbfile(nwbfile=nwbfile, metadata=metadata, conversion_options=conversion_options)
-        terms = load_dict_from_file(Path(__file__).parent / "external_resources.yaml")
-        add_external_resources(nwbfile=nwbfile, terms=terms)
         annotations = load_dict_from_file(Path(__file__).parent / "value_meanings.yaml")
         add_value_meanings(nwbfile=nwbfile, annotations=annotations)
 ```

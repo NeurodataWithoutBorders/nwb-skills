@@ -1,7 +1,6 @@
-"""Tests of the HERD helper, converter hook, and scripts in nwb-convert/knowledge/external-resources.md."""
+"""Tests of the code and scripts in nwb-convert/knowledge/external-resources.md."""
 
 import importlib
-import importlib.util
 import shutil
 import subprocess
 import sys
@@ -13,21 +12,17 @@ import pytest
 import yaml
 from pynwb import NWBHDF5IO
 
-HAS_BUILTIN = importlib.util.find_spec("neuroconv.tools.external_resources") is not None
-
 EXTRA_TERMS = {
     "institution": {"Stanford University": {"id": "ROR:00f54p054", "uri": "https://ror.org/00f54p054"}},
     "experimenter": {
         "Dichter, Benjamin": {"id": "ORCID:0000-0001-5725-6910", "uri": "https://orcid.org/0000-0001-5725-6910"}
     },
-    "brain_regions": {
+    "anatomical_structures": {
         "VISp": {"id": "MBA:385", "uri": "https://purl.brain-bican.org/ontology/mbao/MBA_385"},
         "DMS": {"id": "UBERON:0005382", "uri": "http://purl.obolibrary.org/obo/UBERON_0005382"},
         "PL": {"id": "MBA:972", "uri": "https://purl.brain-bican.org/ontology/mbao/MBA_972"},
         "VTA": {"id": "MBA:749", "uri": "https://purl.brain-bican.org/ontology/mbao/MBA_749"},
         "gastrocnemius": {"id": "UBERON:0001388", "uri": "http://purl.obolibrary.org/obo/UBERON_0001388"},
-    },
-    "body_parts": {
         "head": {"id": "UBERON:0000033", "uri": "http://purl.obolibrary.org/obo/UBERON_0000033"},
         "not_a_node": {"id": "UBERON:0000974", "uri": "http://purl.obolibrary.org/obo/UBERON_0000974"},
     },
@@ -44,7 +39,7 @@ def write_terms(package, doc, extra=EXTRA_TERMS, drop=()):
     return terms
 
 
-def convert(package, tmp_path, *, metadata_update=None, subject=True, nwbfile_fields=None, name="out.nwb", **run_kwargs):
+def make_converter(*, subject=True, nwbfile_fields=None):
     module = importlib.import_module("toy_lab_to_nwb.toy.toy_nwbconverter")
     converter = module.ToyNWBConverter(source_data=dict(Recording=dict(), Imaging=dict(), Extras=dict(), Pose=dict()))
     recording = converter.data_interface_objects["Recording"].recording_extractor
@@ -58,8 +53,12 @@ def convert(package, tmp_path, *, metadata_update=None, subject=True, nwbfile_fi
     )
     if subject:
         metadata["Subject"] = dict(subject_id="m1", species="Mus musculus", strain="C57BL/6J", sex="M", age="P30D")
-    if metadata_update:
-        metadata.update(metadata_update)
+    importlib.import_module("toy_lab_to_nwb.toy.convert_session").load_terms(metadata)
+    return converter, metadata
+
+
+def convert(package, tmp_path, *, subject=True, nwbfile_fields=None, name="out.nwb", **run_kwargs):
+    converter, metadata = make_converter(subject=subject, nwbfile_fields=nwbfile_fields)
     path = tmp_path / name
     run_kwargs.setdefault("overwrite", True)
     converter.run_conversion(nwbfile_path=path, metadata=metadata, **run_kwargs)
@@ -164,7 +163,7 @@ def test_missing_subject_institution_experimenter(package, doc, tmp_path):
 
 
 def test_only_some_kinds_present(package, doc, tmp_path):
-    write_terms(package, doc, drop=("brain_regions", "strain", "body_parts"))
+    write_terms(package, doc, drop=("anatomical_structures", "strain"))
     path = convert(package, tmp_path)
     got = as_set(read_refs(path))
     assert got == {r for r in FULL if r[0] == "NWBFile" or r[2] == "Mus musculus"}
@@ -220,7 +219,7 @@ def test_check_script_all_written(package, doc, tmp_path):
 
 
 def test_check_script_reports_mismatched_key(package, doc, tmp_path):
-    write_terms(package, doc, extra={**EXTRA_TERMS, "brain_regions": {**EXTRA_TERMS["brain_regions"], "hippocampus CA1": {"id": "MBA:382", "uri": "u"}}})
+    write_terms(package, doc, extra={**EXTRA_TERMS, "anatomical_structures": {**EXTRA_TERMS["anatomical_structures"], "hippocampus CA1": {"id": "MBA:382", "uri": "u"}}})
     out = run_check(doc, package, convert(package, tmp_path), tmp_path)
     assert "not written: ['hippocampus CA1', 'not_a_node']" in out
 
@@ -246,74 +245,38 @@ def test_phase7_snippet_inside_with_block(package, doc, tmp_path, capsys):
     assert "External resources: none written" in capsys.readouterr().out
 
 
-def test_import_check_one_liner(doc):
-    command = doc["import_check"].strip().replace("python -c", f'"{sys.executable}" -c')
-    out = subprocess.run(command, shell=True, capture_output=True, text=True).stdout.strip()
-    assert out == ("built-in" if HAS_BUILTIN else "use the helper")
+def in_memory_nwbfile():
+    from pynwb import NWBFile
+    from pynwb.file import Subject
+    nwbfile = NWBFile(session_description="d", identifier="i", session_start_time=datetime(2024, 1, 1, tzinfo=ZoneInfo("UTC")))
+    nwbfile.subject = Subject(subject_id="m1", species="Mus musculus")
+    return nwbfile
 
 
-# ---- claims about NeuroConv's built-in support (only where it exists) ----
-
-builtin = pytest.mark.skipif(not HAS_BUILTIN, reason="installed NeuroConv has no tools.external_resources")
-
-BUILTIN_BLOCK = {
-    "ExternalResources": {
-        "species": {"Mus musculus": {"id": "NCBITaxon:10090", "uri": "http://purl.obolibrary.org/obo/NCBITaxon_10090"}},
-        "brain_regions": {
-            "CA1": [
-                {"id": "MBA:382", "uri": "https://purl.brain-bican.org/ontology/mbao/MBA_382"},
-                {"id": "UBERON:0003881", "uri": "http://purl.obolibrary.org/obo/UBERON_0003881"},
-            ],
-            **EXTRA_TERMS["brain_regions"],
-        },
-    }
-}
+def test_direct_call_extends_and_is_idempotent(doc):
+    """The function for PyNWB-only scripts keeps a hand-written HERD and does not write a term twice."""
+    from pynwb.resources import HERD
+    nwbfile = in_memory_nwbfile()
+    herd = HERD()
+    herd.add_ref(container=nwbfile.subject, attribute="subject_id", key="m1", entity_id="x:1", entity_uri="http://x/1")
+    nwbfile.external_resources = herd
+    terms = {"species": yaml.safe_load(doc["phase_yaml"])["species"]}
+    for _ in range(2):
+        exec(doc["direct"], dict(nwbfile=nwbfile, terms=terms))
+    assert list(nwbfile.external_resources.to_dataframe()["entity_id"]) == ["x:1", "NCBITaxon:10090"]
 
 
-@builtin
-def test_builtin_split_composes_with_helper(package, doc, tmp_path):
-    """species + brain_regions in metadata under ExternalResources, the rest in the helper's YAML."""
-    write_terms(package, doc, drop=("species", "brain_regions"))
-    path = convert(package, tmp_path, metadata_update=BUILTIN_BLOCK)
-    df = read_refs(path)
-    assert as_set(df) == FULL
-    assert not df.duplicated(subset=["object_id", "key", "entity_id"]).any()
-
-
-@builtin
-def test_builtin_metadata_yaml_shape_matches_helper_yaml(package, doc, tmp_path):
-    """The maps can be moved between the two files unchanged, loaded from YAML."""
-    from neuroconv.utils import load_dict_from_file
-    terms = write_terms(package, doc)
-    (tmp_path / "metadata.yaml").write_text(yaml.safe_dump({"ExternalResources": {k: terms[k] for k in ("species", "brain_regions")}}))
-    write_terms(package, doc, drop=("species", "brain_regions"))
-    path = convert(package, tmp_path, metadata_update=load_dict_from_file(tmp_path / "metadata.yaml"))
-    assert as_set(read_refs(path)) == FULL
-
-
-@builtin
-def test_builtin_overlap_does_not_duplicate(package, doc, tmp_path):
-    """If the same terms are given to both mechanisms, nothing is written twice."""
+@pytest.mark.parametrize("pass_metadata", [True, False])
+def test_create_nwbfile_needs_metadata_when_writing(package, doc, tmp_path, pass_metadata):
+    from neuroconv.tools.nwb_helpers import configure_and_write_nwbfile
     write_terms(package, doc)
-    path = convert(package, tmp_path, metadata_update=BUILTIN_BLOCK)
+    converter, metadata = make_converter()
+    nwbfile = converter.create_nwbfile(metadata=metadata)
+    assert nwbfile.external_resources is None
+    path = tmp_path / "created.nwb"
+    configure_and_write_nwbfile(nwbfile=nwbfile, nwbfile_path=path, backend="hdf5", metadata=metadata if pass_metadata else None)
     df = read_refs(path)
-    assert as_set(df) == FULL
-    assert not df.duplicated(subset=["object_id", "key", "entity_id"]).any()
-
-
-@builtin
-def test_builtin_infer_functions_propose_terms(package, doc, tmp_path):
-    from neuroconv.tools.external_resources import infer_brain_region_external_resources, infer_species_external_resources
-    (package / "external_resources.yaml").write_text("{}\n")
-    path = convert(package, tmp_path)
-    with NWBHDF5IO(str(path), "r") as io:
-        nwbfile = io.read()
-        species = infer_species_external_resources(nwbfile)
-        regions = infer_brain_region_external_resources(nwbfile)
-    assert species == {"ExternalResources": {"species": {"Mus musculus": {"id": "NCBITaxon:10090", "uri": "http://purl.obolibrary.org/obo/NCBITaxon_10090"}}}}
-    proposed = regions["ExternalResources"]["brain_regions"]
-    assert proposed["CA1"]["id"] == "MBA:382" and proposed["VISp"]["id"] == "MBA:385"
-    assert "unknown" not in proposed
+    assert (as_set(df) == FULL) if pass_metadata else df is None
 
 
 def test_values_of_skeleton_unchanged(package, doc, tmp_path):
@@ -341,16 +304,16 @@ def test_standalone_herd_across_files(package, doc, tmp_path, monkeypatch):
 
 
 def test_file_with_stored_references_is_left_alone(package, doc, tmp_path):
-    """A file that already stores HERD on disk cannot take more: the helper returns without raising."""
-    terms = write_terms(package, doc)
+    """A file that already stores HERD on disk cannot take more: NeuroConv warns and changes nothing."""
+    write_terms(package, doc, drop=("strain",))
     path = convert(package, tmp_path)
-    scope = {}
-    exec(doc["helper"], scope)
+    terms = {"strain": yaml.safe_load(doc["phase_yaml"])["strain"]}
     with NWBHDF5IO(str(path), "r+") as io:
         nwbfile = io.read()
-        scope["add_external_resources"](nwbfile=nwbfile, terms=terms)
+        with pytest.warns(UserWarning):
+            exec(doc["direct"], dict(nwbfile=nwbfile, terms=terms))
         io.write(nwbfile)
-    assert as_set(read_refs(path)) == FULL
+    assert as_set(read_refs(path)) == {r for r in FULL if r[1] != "strain"}
 
 
 def test_dandi_validate(package, doc, tmp_path):
@@ -388,16 +351,13 @@ def test_listing_script(package, doc, tmp_path, capsys):
         assert expected in out, expected
 
 
-def test_empty_yaml_keys_are_tolerated(package, doc, tmp_path):
-    """A kind left empty in the YAML (e.g. `strain:` awaiting an answer) loads as None."""
-    terms = write_terms(package, doc)
-    kept = {kind: values for kind, values in terms.items() if kind not in ("strain", "institution")}
-    text = yaml.safe_dump(kept) + "strain:\ninstitution:\n"
-    (package / "external_resources.yaml").write_text(text)
-    assert yaml.safe_load(text)["strain"] is None
-    path = convert(package, tmp_path)
-    assert as_set(read_refs(path)) == {r for r in FULL if r[3] not in ("RRID:IMSR_JAX:000664", "ROR:00f54p054")}
-    assert "not written:" in run_check(doc, package, path, tmp_path)
+@pytest.mark.parametrize("terms", [{"strain": None}, {"brain_regions": {}}, {"body_parts": {}}])
+def test_empty_or_unknown_maps_fail_validation(package, tmp_path, terms):
+    """The phase tells the agent to leave out a map with no terms and to use only the five map names."""
+    from jsonschema.exceptions import ValidationError
+    (package / "external_resources.yaml").write_text(yaml.safe_dump(terms))
+    with pytest.raises(ValidationError):
+        convert(package, tmp_path)
 
 
 def test_check_script_names_objects(package, doc, tmp_path):

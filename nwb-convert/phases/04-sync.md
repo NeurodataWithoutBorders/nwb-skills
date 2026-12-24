@@ -27,17 +27,18 @@ The code for each pattern, with real examples, is in `knowledge/temporal-alignme
 **Pattern 2: TTL pulse alignment**
 - One system sends TTL pulses that are recorded by another
 - E.g., behavior computer sends trial start TTLs recorded on SpikeGLX NIDQ channel
-- Action: Extract TTL times from both streams, use as alignment anchors. Use NeuroConv's helpers
-  for edge detection and alignment instead of thresholding and interpolating by hand.
+- Action: Extract TTL times from both streams, use as alignment anchors. Use NeuroConv's events
+  interfaces (e.g. `SpikeGLXNIDQEventsInterface`) for edge detection and `temporal_alignment` for
+  alignment instead of thresholding and interpolating by hand.
 
 **Pattern 3: Starting time offset**
 - Streams start at different times but run at the same rate
-- Action: Compute the offset and use `set_aligned_starting_time()`
+- Action: Compute the offset and use `interface.temporal_alignment.shift_times()`
 
 **Pattern 4: Interpolation between clocks**
 - Streams run on different clocks that may drift
 - Periodic sync pulses recorded by both systems
-- Action: Use `align_by_interpolation()` with matched timepoints
+- Action: Use `interface.temporal_alignment.remap_times()` with matched timepoints
 
 **Pattern 5: Frame-based alignment (imaging)**
 - Behavioral data logged per imaging frame
@@ -75,11 +76,11 @@ Update `conversion_notes.md`:
 
 ### Sync Implementation Plan
 Override `temporally_align_data_interfaces()` in the NWBConverter:
-1. Read NIDQ channel XA2 from SpikeGLX
-2. Find rising edges → neural epoch times
+1. Add `SpikeGLXNIDQEventsInterface` with an `epoch_start` event on the rising edges of XA2
+2. `get_event_times("epoch_start")` → neural epoch times
 3. Compare with behavioral file epoch boundaries
 4. Compute mean offset
-5. Shift all behavioral timestamps by offset
+5. Shift all behavioral timestamps with `temporal_alignment.shift_times(offset)`
 ```
 
 ### Push Phase 4 Results

@@ -181,8 +181,14 @@ Use `zoneinfo.ZoneInfo` in the conversion code:
 ```python
 from zoneinfo import ZoneInfo
 tz = ZoneInfo("America/Los_Angeles")
-metadata["NWBFile"]["session_start_time"] = session_start_time.replace(tzinfo=tz)
+if session_start_time.tzinfo is None:
+    session_start_time = session_start_time.replace(tzinfo=tz)
+metadata["NWBFile"]["session_start_time"] = session_start_time.astimezone(tz)
 ```
+
+Check whether the interface already returns a timezone. Blackrock files store UTC and the interface returns it,
+while SpikeGLX times have no timezone. `replace(tzinfo=tz)` on a time that already has one would shift the
+session by the UTC offset.
 
 ### Push Phase 3 Results
 

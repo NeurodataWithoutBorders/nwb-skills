@@ -59,16 +59,16 @@ readme = "README.md"
 authors = [{ name = "CatalystNeuro", email = "ben.dichter@catalystneuro.com" }]
 maintainers = [{ name = "CatalystNeuro", email = "ben.dichter@catalystneuro.com" }]
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13"
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 
 dependencies = [
-  "neuroconv",
+  "neuroconv>=0.11.0",
   "nwbinspector",
 ]
 
@@ -120,12 +120,15 @@ check-hidden = true
 ignore-words-list = 'assertin'
 ```
 
-- Keep `neuroconv` and `nwbinspector` unpinned in the top-level `dependencies`.
+- Do not pin `neuroconv` or `nwbinspector` to an exact version in the top-level `dependencies`. The lower bound on
+  `neuroconv` is there because the alignment and ontology code in this skill needs 0.11.0.
+- NeuroConv 0.11.0 requires Python 3.11 or later. Writing Zarr files requires Python 3.12 or later, so use
+  `requires-python = ">=3.12"` when the output is NWB-Zarr.
 - Leave the per-conversion dependencies unpinned during development. Pin exact versions only after the conversion
   is finalized and validated.
 - NeuroConv extras depend on the interfaces used: `neuroconv[spikeglx]`, `neuroconv[openephys]`, `neuroconv[phy]`,
   `neuroconv[suite2p]`, `neuroconv[deeplabcut]`, and so on. Check NeuroConv's `pyproject.toml` for the full list.
-- Packages for custom interfaces (`mne` for EDF, `opencv-python-headless` for video, NWB extensions such as
+- Packages for custom interfaces (`opencv-python-headless` for video, NWB extensions such as
   `ndx-miniscope`) go in the same optional-dependency list.
 - Check the build with `uv build` and list the wheel contents to confirm `metadata.yaml` is included.
 
@@ -221,12 +224,15 @@ def session_to_nwb(
     editable_metadata = load_dict_from_file(metadata_path)
     metadata = dict_deep_update(metadata, editable_metadata)
 
+    # Phase 6 loads the ontology terms here (external-resources.md, Writing the References)
+
     # Set session-specific metadata
     tz = ZoneInfo("<timezone>")
-    if metadata["NWBFile"]["session_start_time"]:
-        metadata["NWBFile"]["session_start_time"] = (
-            metadata["NWBFile"]["session_start_time"].replace(tzinfo=tz)
-        )
+    session_start_time = metadata["NWBFile"].get("session_start_time")
+    if session_start_time:
+        if session_start_time.tzinfo is None:
+            session_start_time = session_start_time.replace(tzinfo=tz)
+        metadata["NWBFile"]["session_start_time"] = session_start_time.astimezone(tz)
     metadata["NWBFile"]["session_id"] = session_id
 
     # Subject metadata — subject_id is required for DANDI
@@ -258,7 +264,8 @@ if __name__ == "__main__":
   (`converter.get_metadata()`), then `metadata.yaml`, then per-session values (`session_id`, `subject_id`,
   `session_description`, per-subject fields).
 - `session_start_time` must carry a timezone. If no interface extracts it, set it from the session's records,
-  e.g. `datetime(2020, 1, 1, 13, 0, tzinfo=tz)`.
+  e.g. `datetime(2020, 1, 1, 13, 0, tzinfo=tz)`. Some interfaces (e.g. `BlackrockRecordingInterface`) already return
+  a time with a timezone. Convert that time with `astimezone`. `replace(tzinfo=...)` would change the moment itself.
 - `stub_test=True` writes to `nwb_stub/` and passes `stub_test` to each interface that supports it, so only a
   few seconds of data are written. Phase 7 runs the stub first.
 - Name files `<session_id>.nwb` or `sub-<subject_id>_ses-<session_id>.nwb`. `dandi organize` renames them on upload.

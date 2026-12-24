@@ -248,7 +248,8 @@ class <ConversionName><Modality>Interface(BaseDataInterface):
   files are in `knowledge/reading-source-files.md`.
 - Extra keyword arguments of `add_to_nwbfile` are the keys of this interface's `conversion_options` entry.
   Accept `stub_test` to support stub runs.
-- An interface whose timestamps must be aligned subclasses `BaseTemporalAlignmentInterface` instead (`knowledge/temporal-alignment.md`).
+- An interface whose timestamps must be aligned holds a `temporal_alignment` component (Custom interfaces in
+  `knowledge/temporal-alignment.md`).
 - An interface can take no source files and receive all its data through `conversion_options`, e.g. shock times
   and amplitudes the lab reports in the paper.
 

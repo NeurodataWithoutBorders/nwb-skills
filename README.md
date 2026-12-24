@@ -45,10 +45,12 @@ Convert neurophysiology data to [NWB](https://www.nwb.org/) format and publish o
 
 **Supported modalities:**
 - Extracellular electrophysiology (SpikeGLX, OpenEphys, Intan, Blackrock, Neuralynx, Plexon, TDT, Axona)
+- Digital events and TTL pulses (SpikeGLX, OpenEphys, Intan, Blackrock, Neuralynx, Plexon, TDT, MedPC)
 - Spike sorting (Kilosort, Phy, SpykingCircus, MountainSort, YASS, Combinato)
 - Calcium imaging (ScanImage, Scanbox, Bruker, MicroManager, Miniscope, Hamamatsu)
 - Segmentation (Suite2p, CaImAn, EXTRACT, CellPose)
-- Behavior (DeepLabCut, SLEAP, FicTrac, video, custom formats)
+- Fiber photometry (TDT, Doric, Neurophotometrics, pyPhotometry)
+- Behavior (DeepLabCut, SLEAP, Lightning Pose, DANNCE, Anipose, OptiTrack, EthoVision, BORIS, FicTrac, video, custom formats)
 - Intracellular electrophysiology (ABF, WinWCP)
 
 **Usage:**
