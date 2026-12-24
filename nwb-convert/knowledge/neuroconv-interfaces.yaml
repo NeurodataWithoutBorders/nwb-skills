@@ -25,6 +25,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device (Neuropixels)
@@ -93,6 +98,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -165,6 +175,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - ElectricalSeriesRaw
@@ -235,6 +250,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device (Axona)
@@ -303,6 +323,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -379,6 +404,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -447,6 +477,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -522,12 +557,17 @@ ecephys:
         default: null
       channels_to_skip:
         type: list[any] | None
-        description: Channels to skip when adding the data to the nwbfile.
+        description: Kept for backwards compatibility.
         optional: true
         default: null
       stream_name:
         type: str | None
         description: Name of the stream to read, as returned by ``get_stream_names``.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -553,20 +593,17 @@ ecephys:
         default: null
       data_representation:
         type: Literal['digital_counts', 'physical_units']
-        description: 'How the trace values are materialized in the stored data array. - ''digital_counts'': store the raw
-          integer samples and carry the per-channel gain in ``channel_conversion`` (or a scalar ``conversion`` when homogeneous)
-          and the offset in the scalar ``offset``.'
+        description: How the trace values are stored.
         optional: true
-        default: digital_counts
+        default: physical_units
       write_electrical_series:
         type: bool
-        description: Electrical series are written in acquisition.
+        description: If False, only the device, electrode groups and electrodes are written.
         optional: true
         default: true
       iterator_type:
         type: str | None
-        description: 'The type of iterator for chunked data writing. ''v2'': Uses iterative write with control over chunking
-          and progress bars.'
+        description: The type of iterator for chunked data writing.
         optional: true
         default: v2
       iterator_options:
@@ -576,7 +613,7 @@ ecephys:
         default: null
       always_write_timestamps:
         type: bool
-        description: Set to True to always write timestamps.
+        description: Set to True to always write timestamps instead of a starting time and a rate.
         optional: true
         default: false
   - name: IntanRecordingInterface
@@ -611,6 +648,11 @@ ecephys:
           several rotated ``.rhd``/``.rhs`` files in one session folder.
         optional: true
         default: false
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - ElectricalSeriesRaw
@@ -692,6 +734,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device (Maxwell)
@@ -763,6 +810,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -831,6 +883,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -907,6 +964,17 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
+      gap_tolerance_ms:
+        type: float | None
+        description: Timestamp gaps in the ``.ncs`` files shorter than this, in milliseconds, are ignored, and longer ones
+          start a new segment.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device (acquisition system)
@@ -956,6 +1024,8 @@ ecephys:
         description: Set to True to always write timestamps.
         optional: true
         default: false
+    notes: Raises on timestamp gaps unless gap_tolerance_ms is given. Ask the user before choosing a value, because a gap
+      can mean lost data
   - name: NeuroScopeRecordingInterface
     module: neuroconv.datainterfaces
     format: NeuroScope (.dat + .xml)
@@ -984,6 +1054,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -1063,6 +1138,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -1145,6 +1225,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1224,6 +1309,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1300,6 +1390,11 @@ ecephys:
           the wideband data.
         optional: true
         default: WB-Wideband
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1370,6 +1465,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1437,6 +1537,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -1518,6 +1623,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1577,11 +1687,6 @@ ecephys:
       gain:
         type: float
         description: The conversion factor from int16 to microvolts.
-      stream_id:
-        type: str
-        description: Select from multiple streams.
-        optional: true
-        default: '0'
       verbose:
         type: bool
         description: Allows verbose.
@@ -1599,6 +1704,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -1688,6 +1798,11 @@ ecephys:
         description: Key that indexes this interface's entries in the dict-based metadata.
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeries
     - Device
@@ -1760,6 +1875,11 @@ ecephys:
         description: Enables verbosity
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table
     - Device
@@ -1782,24 +1902,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -1816,6 +1937,11 @@ ecephys:
         type: bool
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table (with clu_id, group_id, location, cell_type)
     - Device
@@ -1838,24 +1964,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -1877,6 +2004,11 @@ ecephys:
         type: bool
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table (with KSLabel, Amplitude, ContamPct, depth, fr, etc.)
     conversion_options:
@@ -1896,24 +2028,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -1942,6 +2075,17 @@ ecephys:
           will be chosen automatically
         optional: true
         default: null
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
+      gap_tolerance_ms:
+        type: float | None
+        description: Timestamp gaps in the ``.ncs`` files shorter than this, in milliseconds, are ignored, and longer ones
+          start a new segment.
+        optional: true
+        default: null
     creates:
     - Units table
     conversion_options:
@@ -1961,29 +2105,32 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
         optional: true
         default: null
+    notes: Raises on timestamp gaps unless gap_tolerance_ms is given. Ask the user before choosing a value, because a gap
+      can mean lost data
   - name: NeuroScopeSortingInterface
     module: neuroconv.datainterfaces
     format: NeuroScope (.res/.clu + .xml)
@@ -2010,6 +2157,11 @@ ecephys:
         type: bool
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table
     - Device
@@ -2032,24 +2184,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -2062,6 +2215,10 @@ ecephys:
       folder_path:
         type: DirectoryPath
         description: Path to directory containing OpenEphys .spikes files.
+      metadata_key:
+        type: str | None
+        optional: true
+        default: null
     creates:
     - Units table
     conversion_options:
@@ -2081,24 +2238,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -2120,6 +2278,11 @@ ecephys:
         type: bool
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table (with KSLabel, Amplitude, ContamPct, depth, fr, etc.)
     conversion_options:
@@ -2139,29 +2302,33 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
+        type: str | None
         description: The name of the units table.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
+        type: Literal['units', 'processing'] | None
         description: Where to save the units table in the nwb file.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
         optional: true
         default: null
+      include_max_channel:
+        type: bool
+        optional: true
+        default: true
   - name: PlexonSortingInterface
     module: neuroconv.datainterfaces
     format: Plexon sorting (.plx)
@@ -2174,6 +2341,11 @@ ecephys:
         description: Allows verbosity.
         optional: true
         default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table
     conversion_options:
@@ -2193,24 +2365,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -2230,6 +2403,11 @@ ecephys:
         type: bool
         optional: true
         default: true
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
     creates:
     - Units table
     conversion_options:
@@ -2249,24 +2427,25 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -2306,24 +2485,85 @@ ecephys:
         optional: true
         default: null
       units_name:
-        type: str
-        description: The name of the units table.
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
       units_description:
-        type: str
+        type: str | None
+        description: Deprecated.
         optional: true
-        default: Autogenerated by neuroconv.
+        default: null
       unit_electrode_indices:
         type: list[list[int]] | None
         description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
         optional: true
         default: null
       parent_container:
-        type: Literal['units', 'processing']
-        description: Where to save the units table in the nwb file.
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
         optional: true
-        default: units
+        default: null
+      waveform_data_dict:
+        type: dict | None
+        description: Dictionary containing waveform data and metadata.
+        optional: true
+        default: null
+  - name: NeuroExplorerSortingInterface
+    module: neuroconv.datainterfaces
+    format: NeuroExplorer sorted units (.nex)
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to the NeuroExplorer file (.nex).
+      verbose:
+        type: bool
+        description: Allows verbosity.
+        optional: true
+        default: false
+      metadata_key:
+        type: str | None
+        description: Key of this sorting's entry in ``metadata["Ecephys"]["Sortings"]``.
+        optional: true
+        default: null
+    creates:
+    - Units table
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, will truncate the data to run the conversion faster and take up less memory.
+        optional: true
+        default: false
+      write_ecephys_metadata:
+        type: bool
+        description: Write electrode information contained in the metadata.
+        optional: true
+        default: false
+      write_as:
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
+        optional: true
+        default: null
+      units_name:
+        type: str | None
+        description: Deprecated.
+        optional: true
+        default: null
+      units_description:
+        type: str | None
+        description: Deprecated.
+        optional: true
+        default: null
+      unit_electrode_indices:
+        type: list[list[int]] | None
+        description: A list of lists of integers indicating the indices of the electrodes that each unit is associated with.
+        optional: true
+        default: null
+      parent_container:
+        type: Literal['units', 'processing'] | None
+        description: Deprecated.
+        optional: true
+        default: null
       waveform_data_dict:
         type: dict | None
         description: Dictionary containing waveform data and metadata.
@@ -2336,7 +2576,12 @@ ecephys:
     source_data:
       file_path:
         type: str
-        description: Path to .bin or .set file
+        description: Path to the .eeg file.
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeriesLFP (in ecephys processing module)
     - Device
@@ -2397,6 +2642,10 @@ ecephys:
         type: str | None
         optional: true
         default: null
+      channels_to_exclude:
+        type: list[any] | None
+        optional: true
+        default: null
     creates:
     - ElectricalSeriesLFP (in ecephys processing module)
     - Device
@@ -2408,10 +2657,6 @@ ecephys:
         description: Only convert a small subset
         optional: true
         default: false
-      starting_time:
-        type: float | None
-        optional: true
-        default: null
       parent_container:
         type: Literal['acquisition', 'processing/LFP', 'processing/FilteredEphys']
         optional: true
@@ -2425,14 +2670,6 @@ ecephys:
         type: bool
         optional: true
         default: true
-      compression:
-        type: str | None
-        optional: true
-        default: gzip
-      compression_opts:
-        type: int | None
-        optional: true
-        default: null
       iterator_type:
         type: str
         optional: true
@@ -2470,6 +2707,11 @@ ecephys:
       metadata_key:
         type: str | None
         description: Key that indexes this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
         optional: true
         default: null
     creates:
@@ -2539,6 +2781,11 @@ ecephys:
           the FPllow pass filtered data.
         optional: true
         default: FPl-Low Pass Filtered
+      channels_to_exclude:
+        type: list[any] | None
+        description: Channels to leave out, by the ids in ``channel_ids``.
+        optional: true
+        default: null
     creates:
     - ElectricalSeriesLFP (in ecephys processing module)
     - Device
@@ -2592,10 +2839,10 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key used to organize metadata in the metadata dictionary.
         optional: true
-        default: spikeglx_nidq
+        default: null
       analog_channel_groups:
         type: dict | None
         description: Dictionary mapping group names to analog channel configurations.
@@ -2603,15 +2850,14 @@ ecephys:
         default: null
       digital_channel_groups:
         type: dict | None
-        description: '**Deprecated.** Superseded by ``detection_configuration``, which reaches the same lines through the
-          shared signal-encoded grammar and writes native ``pynwb.event.EventsTable`` objects into ``nwbfile.events`` instead
+        description: '**Deprecated.** Superseded by ``event_extraction_configuration`` on ``SpikeGLXNIDQEventsInterface``,
+          which reaches the same lines and writes native ``pynwb.event.EventsTable`` objects into ``nwbfile.events`` instead
           of ``ndx-events`` ``LabeledEvents`` objects into ``acquisition``.'
         optional: true
         default: null
       detection_configuration:
         type: dict | None
-        description: Which NIDQ signals to derive events from and how, keyed by the board's own handle (``"XD0"`` for a digital
-          word, ``"XA1"`` for an analog channel).
+        description: Deprecated and will be removed in v0.13.0.
         optional: true
         default: null
     creates:
@@ -2639,6 +2885,7 @@ ecephys:
         description: If True, always writes timestamps instead of using sampling rate
         optional: true
         default: false
+    deprecated: Use SpikeGLXNIDQAnalogInterface and SpikeGLXNIDQEventsInterface; removed in NeuroConv 0.13.0
   - name: SpikeGLXSyncChannelInterface
     module: neuroconv.datainterfaces
     format: SpikeGLX sync channel from Neuropixel probes
@@ -2655,10 +2902,10 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key used to organize metadata in the metadata dictionary.
         optional: true
-        default: spikeglx_sync
+        default: null
     creates:
     - TimeSeries (sync channel)
     - Device (NeuropixelsImec)
@@ -2683,6 +2930,7 @@ ecephys:
         description: If True, always writes timestamps instead of using sampling rate.
         optional: true
         default: false
+    deprecated: Use SpikeGLXSyncEventsInterface; removed in NeuroConv 0.13.0
   - name: IntanAnalogInterface
     module: neuroconv.datainterfaces
     format: Intan non-amplifier analog streams (.rhd/.rhs)
@@ -2699,16 +2947,22 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key for the TimeSeries metadata in the metadata dictionary.
         optional: true
-        default: intan_analog
+        default: null
       saved_files_are_split:
         type: bool
         description: Set to True when the recording was saved using Intan RHX's "new save file every N minutes" option, producing
           several rotated ``.rhd``/``.rhs`` files in one session folder.
         optional: true
         default: false
+      channels_to_include:
+        type: list[str] | None
+        description: Channels to convert, by the names in ``get_channel_names()`` (the built-in names, such as ``"ANALOG-IN-1"``),
+          written in the order listed.
+        optional: true
+        default: null
     creates:
     - TimeSeries (analog data in acquisition)
     - Device (Intan)
@@ -2742,7 +2996,7 @@ ecephys:
         description: Path to the EDF file
       channels_to_include:
         type: list[str] | None
-        description: Specific channel IDs to include.
+        description: Channels to convert, by the names in ``get_channel_names()``, written in the order listed.
         optional: true
         default: null
       verbose:
@@ -2751,10 +3005,10 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key for the TimeSeries metadata in the metadata dictionary.
         optional: true
-        default: edf_analog
+        default: null
       stream_name:
         type: str | None
         description: Name of the stream the channels are read from, as returned by ``get_stream_names``.
@@ -2806,15 +3060,21 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key for the TimeSeries metadata in the metadata dictionary.
         optional: true
-        default: open_ephys_analog
+        default: null
       time_series_name:
         type: str
         description: The name of the TimeSeries object in the NWBFile.
         optional: true
         default: TimeSeriesOpenEphysAnalog
+      channels_to_include:
+        type: list[str] | None
+        description: Channels to convert, by the names in ``get_channel_names()`` (such as ``"ADC1"``), written in the order
+          listed.
+        optional: true
+        default: null
     creates:
     - TimeSeries (ADC/analog data in acquisition)
     conversion_options:
@@ -2851,16 +3111,22 @@ ecephys:
         optional: true
         default: false
       metadata_key:
-        type: str
+        type: str | None
         description: Key for the TimeSeries metadata in the metadata dictionary.
         optional: true
-        default: intan_stim
+        default: null
       saved_files_are_split:
         type: bool
         description: Set to True when the recording was saved using Intan RHX's "new save file every N minutes" option, producing
           several rotated ``.rhs`` files in one session folder.
         optional: true
         default: false
+      channels_to_include:
+        type: list[str] | None
+        description: Channels to convert, by the names in ``get_channel_names()`` (such as ``"A-000_STIM"``), written in the
+          order listed.
+        optional: true
+        default: null
     creates:
     - TimeSeries (stimulus current, in nwbfile.stimulus)
     conversion_options:
@@ -2885,6 +3151,183 @@ ecephys:
         optional: true
         default: false
     notes: For amplifier channels use IntanRecordingInterface; for ADC/aux streams use IntanAnalogInterface
+  - name: SpikeGLXNIDQAnalogInterface
+    module: neuroconv.datainterfaces
+    format: SpikeGLX NIDQ analog channels (.nidq.bin + .nidq.meta)
+    source_data:
+      folder_path:
+        type: DirectoryPath
+        description: Path to the folder containing the ``.nidq.bin`` file.
+      analog_channel_groups:
+        type: dict | None
+        description: Groups of analog channels, keyed by the group.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: The key under ``metadata["TimeSeries"]`` that holds the entries of this interface, one per group.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Whether to print status messages.
+        optional: true
+        default: false
+    creates:
+    - TimeSeries (TimeSeriesNidqAnalog in acquisition)
+    - Device (NidqBoard)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, only writes a small amount of data for testing.
+        optional: true
+        default: false
+      iterator_type:
+        type: str | None
+        description: Type of iterator to use for data streaming.
+        optional: true
+        default: v2
+      iterator_options:
+        type: dict | None
+        description: Additional options for the iterator.
+        optional: true
+        default: null
+      always_write_timestamps:
+        type: bool
+        description: If True, always writes timestamps instead of a starting time and a rate.
+        optional: true
+        default: false
+    notes: Use SpikeGLXNIDQEventsInterface for the digital lines
+  - name: AxonAnalogInterface
+    module: neuroconv.datainterfaces
+    format: Axon Binary Format non-neural channels (.abf)
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to an Axon Binary Format (.abf) file.
+      verbose:
+        type: bool
+        description: Verbose output.
+        optional: true
+        default: false
+      metadata_key:
+        type: str | None
+        description: Key for the TimeSeries metadata in the metadata dictionary.
+        optional: true
+        default: null
+      channels_to_include:
+        type: list[str] | None
+        description: Channels to convert, by the names the file stores (as Clampex shows them, without spaces, such as ``"Tmp"``
+          or ``"IN7"``), written in the order listed.
+        optional: true
+        default: null
+    creates:
+    - TimeSeries (analog data in acquisition)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, only a small amount of data is written.
+        optional: true
+        default: false
+      iterator_type:
+        type: str | None
+        description: Type of iterator to use for data streaming.
+        optional: true
+        default: v2
+      iterator_options:
+        type: dict | None
+        description: Additional options for the iterator.
+        optional: true
+        default: null
+      always_write_timestamps:
+        type: bool
+        description: If True, timestamps are always written instead of a sampling rate.
+        optional: true
+        default: false
+    notes: Name the channels with channels_to_include. Use AxonIntracellularInterface for cells and AxonRecordingInterface
+      for extracellular channels
+  - name: OpenEphysLegacyAnalogInterface
+    module: neuroconv.datainterfaces
+    format: Open Ephys legacy ADC channels (.continuous)
+    source_data:
+      folder_path:
+        type: DirectoryPath
+        description: Path to the folder holding the ``.continuous`` files.
+      block_index:
+        type: int | None
+        description: The index of the block to extract from the data.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Verbose output.
+        optional: true
+        default: false
+      metadata_key:
+        type: str | None
+        description: Key for the TimeSeries metadata in the metadata dictionary.
+        optional: true
+        default: null
+      channels_to_include:
+        type: list[str] | None
+        description: Channels to convert, by the names in ``get_channel_names()`` (such as ``"ADC1"``), written in the order
+          listed.
+        optional: true
+        default: null
+    creates:
+    - TimeSeries (analog data in acquisition)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, only a small amount of data is written.
+        optional: true
+        default: false
+      iterator_type:
+        type: str | None
+        description: Type of iterator to use for data streaming.
+        optional: true
+        default: v2
+      iterator_options:
+        type: dict | None
+        description: Additional options for the iterator.
+        optional: true
+        default: null
+      always_write_timestamps:
+        type: bool
+        description: If True, timestamps are always written instead of a sampling rate.
+        optional: true
+        default: false
+  - name: InscopixGpioInterface
+    module: neuroconv.datainterfaces
+    format: Inscopix GPIO channels (.gpio)
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to the ``.gpio`` Inscopix file.
+      channels_to_exclude:
+        type: list[str] | None
+        description: Names of channels to skip.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: Namespaces this interface's entries in ``metadata["TimeSeries"]``, one per written channel.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Whether to print status messages, default = False.
+        optional: true
+        default: false
+    creates:
+    - TimeSeries (one per channel, with timestamps, in acquisition)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, write only the first 100 samples of each channel (for fast testing).
+        optional: true
+        default: false
+    notes: Use InscopixGpioEventsInterface for events
   position:
   - name: AxonaPositionDataInterface
     module: neuroconv.datainterfaces
@@ -3364,11 +3807,6 @@ ophys:
         description: List of .avi file paths to be processed.
         optional: true
         default: null
-      configuration_file_path:
-        type: str
-        description: Path to the metaData.json configuration file containing recording parameters.
-        optional: true
-        default: null
       timeStamps_file_path:
         type: str
         description: Path to the timeStamps.csv file containing timestamps relative to the recording start.
@@ -3635,20 +4073,14 @@ ophys:
         description: The number of samples (frames) to use for testing.
         optional: true
         default: 100
+    deprecated: Use ScanImageImagingInterface
   - name: TiffImagingInterface
     module: neuroconv.datainterfaces
     format: Multi-page TIFF (.tif/.tiff)
     source_data:
-      file_path:
-        type: FilePath | None
-        description: Use `file_paths` instead.
-        optional: true
-        default: null
       file_paths:
-        type: list[FilePath] | None
+        type: list[FilePath]
         description: List of paths to TIFF files.
-        optional: true
-        default: null
       sampling_frequency:
         type: float
         description: The sampling frequency of the imaging data in Hz.
@@ -3914,30 +4346,11 @@ ophys:
         description: Only convert a small subset
         optional: true
         default: false
-      include_background_segmentation:
-        type: bool
-        description: Whether to include the background plane segmentation and fluorescence traces in the NWB file.
-        optional: true
-        default: false
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the ROI centroids on the PlaneSegmentation table.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: Literal['image', 'pixel', 'voxel']
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         description: The name of the plane segmentation to be added.
@@ -3985,30 +4398,11 @@ ophys:
         description: Only convert a small subset
         optional: true
         default: false
-      include_background_segmentation:
-        type: bool
-        description: Whether to include the background plane segmentation and fluorescence traces in the NWB file.
-        optional: true
-        default: false
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the ROI centroids on the PlaneSegmentation table.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: Literal['image', 'pixel', 'voxel']
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         description: The name of the plane segmentation to be added.
@@ -4065,30 +4459,11 @@ ophys:
         description: Only convert a small subset
         optional: true
         default: false
-      include_background_segmentation:
-        type: bool
-        description: Whether to include the background plane segmentation and fluorescence traces in the NWB file.
-        optional: true
-        default: false
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the ROI centroids on the PlaneSegmentation table.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: Literal['image', 'pixel', 'voxel']
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         description: The name of the plane segmentation to be added.
@@ -4139,30 +4514,11 @@ ophys:
         description: Only convert a small subset
         optional: true
         default: false
-      include_background_segmentation:
-        type: bool
-        description: Whether to include the background plane segmentation and fluorescence traces in the NWB file.
-        optional: true
-        default: false
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the ROI centroids on the PlaneSegmentation table.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: Literal['image', 'pixel', 'voxel']
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         description: The name of the plane segmentation to be added.
@@ -4224,25 +4580,10 @@ ophys:
         type: int
         optional: true
         default: 100
-      include_background_segmentation:
-        type: bool
-        description: Include background segmentation
-        optional: true
-        default: true
-      include_roi_centroids:
-        type: bool
-        description: Include ROI centroid coordinates
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         optional: true
         default: null
-      mask_type:
-        type: str | None
-        description: '''image'', ''pixel'', or ''voxel'''
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         optional: true
@@ -4278,30 +4619,11 @@ ophys:
         description: Only convert a small subset
         optional: true
         default: false
-      include_background_segmentation:
-        type: bool
-        description: Whether to include the background plane segmentation and fluorescence traces in the NWB file.
-        optional: true
-        default: false
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the ROI centroids on the PlaneSegmentation table.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: Literal['image', 'pixel', 'voxel']
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
         description: The name of the plane segmentation to be added.
@@ -4372,27 +4694,14 @@ ophys:
         description: The number of samples (frames) to include in the subset if `stub_test` is True, by default 100.
         optional: true
         default: 100
-      include_roi_centroids:
-        type: bool
-        description: Whether to include the centroids of regions of interest (ROIs) in the data, by default True.
-        optional: true
-        default: true
       include_roi_acceptance:
         type: bool | None
         description: Deprecated and ignored.
         optional: true
         default: null
-      mask_type:
-        type: str | None
-        description: There are three types of ROI masks in NWB, 'image', 'pixel', and 'voxel'. * 'image' masks have the same
-          shape as the reference images the segmentation was applied to, and weight each pixel by its contribution to the
-          ROI (typically boolean, with 0 meaning 'not in the ROI'). * 'pixel' masks are instead indexed by ROI, with the data
-          at each index being the shape of the image by the number of pixels in each ROI. * 'voxel' masks are instead indexed
-          by ROI, with the data at each index being the shape of the volume by the number of voxels in each ROI.
-        optional: true
-        default: image
       plane_segmentation_name:
         type: str | None
+        description: The name of the plane segmentation object, by default None.
         optional: true
         default: null
       iterator_options:
@@ -4421,6 +4730,11 @@ ophys:
       stream_indices:
         type: list[int] | None
         description: Column indices selecting which channels of the (column-stacked) stream data to keep.
+        optional: true
+        default: null
+      commanded_voltage_streams:
+        type: dict | None
+        description: Drive signals keyed by their metadata and alignment keys.
         optional: true
         default: null
       verbose:
@@ -4453,6 +4767,12 @@ ophys:
       stream_indices:
         type: list[int] | None
         description: Column indices selecting which channels of the (column-stacked) stream data to keep.
+        optional: true
+        default: null
+      commanded_voltage_streams:
+        type: dict | None
+        description: Drive signals keyed by their metadata and alignment keys, each mapped to the stream that recorded the
+          drive, such as an ``AnalogOut`` channel.
         optional: true
         default: null
       verbose:
@@ -4855,11 +5175,10 @@ behavior:
         optional: true
         default: false
       metadata_key:
-        type: str
-        description: 'Key addressing this interface''s entries in the dict-based metadata: the container under ``metadata["Pose"]["PoseEstimations"]``,
-          the skeleton under ``metadata["Pose"]["Skeletons"]`` and the camera under ``metadata["Devices"]``.'
+        type: str | None
+        description: When ``None``, resolves to ``"lightning_pose"``.
         optional: true
-        default: lightning_pose
+        default: null
     creates:
     - PoseEstimation (ndx-pose, in behavior processing module)
     - PoseEstimationSeries (per bodypart)
@@ -4876,6 +5195,117 @@ behavior:
         default: null
       stub_test:
         type: bool | None
+        optional: true
+        default: false
+  - name: DANNCEInterface
+    module: neuroconv.datainterfaces
+    format: DANNCE and social DANNCE 3D pose (.mat)
+    source_data:
+      file_paths:
+        type: FilePath | list[FilePath]
+        description: Path to the DANNCE prediction .mat file (e.g., save_data_AVG.mat or save_data_MAX.mat), or a list of
+          such paths -- e.g. sDANNCE jobs split by batch -- to concatenate, in the given order, into one continuous session.
+      sampling_rate:
+        type: float | None
+        description: The frame rate in Hz of the video the predictions were made on.
+        optional: true
+        default: null
+      landmark_names:
+        type: list[str] | None
+        description: Names for each tracked landmark/body part.
+        optional: true
+        default: null
+      subject_name:
+        type: str | None
+        description: The individual these landmarks belong to.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: The registry key under which this instance's entries are stored in ``metadata["Pose"]["Skeletons"|"MultiCameraPoseEstimations"]``,
+          and its alignment key.
+        optional: true
+        default: null
+      camera_names:
+        type: list[str] | None
+        description: Names of the cameras in the multi-camera rig used to produce the 3D predictions (e.g., ``["Camera1",
+          "Camera2", ..., "Camera6"]``).
+        optional: true
+        default: null
+      calibration_path:
+        type: str | None
+        description: Path to a camera calibration directory or file; see :meth:`get_camera_calibrations` for the supported
+          formats.
+        optional: true
+        default: null
+      sync_path:
+        type: str | None
+        description: 'Path to the synchronization tables that map each prediction''s ``sampleID`` to a video frame: a Label3D-style
+          ``*_dannce.mat`` file (MATLAB v5 or v7.3) with a ``sync`` field, or a directory of per-camera ``<CameraName>_sync.mat``
+          files.'
+        optional: true
+        default: null
+      animal_index:
+        type: int | None
+        description: Index of the animal to write, selecting along the animal axis of a 4D ``pred`` array (shape ``(n_frames,
+          n_animals, 3, n_landmarks)``), as produced by multi-animal sDANNCE output.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Controls verbosity of the conversion process.
+        optional: true
+        default: false
+    creates:
+    - MultiCameraPoseEstimation (ndx-pose, in behavior processing module)
+    - PoseEstimationSeries (3D, per keypoint)
+    - Skeleton
+    - CalibratedCamera (when calibration is given)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, write only the first 100 frames.
+        optional: true
+        default: false
+    notes: Use one interface per animal for social DANNCE (animal_index)
+  - name: AniposeInterface
+    module: neuroconv.datainterfaces
+    format: Anipose 3D pose (pose-3d .csv, optional calibration.toml)
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to a CSV in ``pose-3d`` (written by ``anipose triangulate``) or ``pose-3d-filtered`` (written by
+          ``anipose filter-3d``), one per recording.
+      calibration_file_path:
+        type: FilePath | None
+        description: Path to the ``calibration.toml`` the recording was triangulated with.
+        optional: true
+        default: null
+      sampling_rate:
+        type: float | None
+        description: The frame rate of the videos, in Hz.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: The key of this interface's entries in ``metadata["Pose"]["Skeletons"]`` and ``metadata["Pose"]["MultiCameraPoseEstimations"]``,
+          and its temporal alignment key.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Controls verbosity of the conversion process.
+        optional: true
+        default: false
+    creates:
+    - MultiCameraPoseEstimation (ndx-pose, in behavior processing module)
+    - PoseEstimationSeries (3D, per keypoint)
+    - CalibratedCamera (when calibration is given)
+    - TimeSeries (reprojection error, number of cameras)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, write only the first 100 frames.
         optional: true
         default: false
   tracking:
@@ -4930,6 +5360,111 @@ behavior:
         description: If None, write angle as long as it is not all 0s
         optional: true
         default: null
+  - name: OptiTrackInterface
+    module: neuroconv.datainterfaces
+    format: OptiTrack Motive export (.csv)
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to the .csv file exported by Motive.
+      verbose:
+        type: bool
+        description: Controls verbosity.
+        optional: true
+        default: false
+      metadata_key:
+        type: str | None
+        description: Key addressing this interface's entries in the dict-based metadata.
+        optional: true
+        default: null
+    creates:
+    - SpatialSeries (rigid body position)
+    - TimeSeries (orientation, marker error)
+    - MultiCameraPoseEstimation (skeletons and marker sets, ndx-pose)
+    conversion_options:
+      stub_test:
+        type: bool
+        description: If True, write only the first ``_STUB_SAMPLES`` (100) frames to the NWB file for quick testing.
+        optional: true
+        default: false
+  - name: EthoVisionTrackInterface
+    module: neuroconv.datainterfaces
+    format: EthoVision XT Track export (.xlsx/.txt), one subject in one arena
+    source_data:
+      file_path:
+        type: FilePath
+        description: Path to an EthoVision ``.xlsx`` workbook or text (``.txt``) Track export.
+      arena_name:
+        type: str | None
+        description: Arena to select.
+        optional: true
+        default: null
+      subject_name:
+        type: str | None
+        description: Subject to select, matching the export's ``Subject name``.
+        optional: true
+        default: null
+      missing_value_representation:
+        type: str
+        description: The marker the export uses for a missing sample, set by EthoVision's "Missing Value Representation" export
+          option.
+        optional: true
+        default: '-'
+      delimiter:
+        type: str | None
+        description: The character a text export separates columns with, set by EthoVision's "Delimiter" export option.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: The key for this track's metadata blocks.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Whether to print progress.
+        optional: true
+        default: false
+    creates:
+    - SpatialSeries (position, in behavior processing module)
+    - TimeSeries (other channels, in behavior processing module)
+    conversion_options: {}
+    notes: arena_name and subject_name select the Track. Manual Scoring is read by EthoVisionManualScoringInterface
+  - name: FacemapInterface
+    module: neuroconv.datainterfaces
+    format: Facemap MATLAB GUI output (.mat + video)
+    source_data:
+      file_path:
+        type: str | str
+        description: Path to the .mat file.
+      video_file_path:
+        type: str | str
+        description: Path to the .avi file.
+      metadata_key:
+        type: str | None
+        description: The prefix of this interface's metadata keys and its key in ``temporal_alignment``.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Allows verbose.
+        optional: true
+        default: true
+    creates:
+    - PupilTracking > TimeSeries
+    - EyeTracking > SpatialSeries
+    - Motion SVD masks and series (ndx-facemap-motionsvd)
+    conversion_options:
+      first_n_components:
+        type: int
+        description: Number of motion SVD components to store, per mask and series.
+        optional: true
+        default: 500
+      include_multivideo_SVD:
+        type: bool
+        description: Also write the multivideo (whole-frame) motion SVD.
+        optional: true
+        default: true
   video:
   - name: ExternalVideoInterface
     module: neuroconv.datainterfaces
@@ -5067,10 +5602,10 @@ behavior:
         type: FilePath
         description: 'Path to headOrientation.csv file with columns: Time Stamp (ms), qw, qx, qy, qz'
       metadata_key:
-        type: str
+        type: str | None
         description: The key in metadata['TimeSeries'] to use for this interface.
         optional: true
-        default: TimeSeriesMiniscopeHeadOrientation
+        default: null
       verbose:
         type: bool
         description: If True, enables verbose mode for detailed logging, by default False.
@@ -5089,15 +5624,27 @@ behavior:
     module: neuroconv.datainterfaces
     format: WAV audio (.wav)
     source_data:
+      file_path:
+        type: FilePath | None
+        description: The path to the audio recording.
+        optional: true
+        default: null
       file_paths:
-        type: list[FilePath]
-        description: The file paths to the audio recordings in sorted, consecutive order.
+        type: list[FilePath] | None
+        description: Deprecated.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: Snake_case key that identifies this recording's entry under ``metadata["Audio"]["AcousticWaveformSeries"]``.
+        optional: true
+        default: null
       verbose:
         type: bool
         optional: true
         default: false
     creates:
-    - AcousticWaveformSeries (ndx-sound, in acquisition)
+    - AcousticWaveformSeries (ndx-sound, in stimulus or acquisition)
     conversion_options:
       stub_test:
         type: bool
@@ -5108,10 +5655,10 @@ behavior:
         optional: true
         default: 1000
       parent_container:
-        type: Literal['stimulus', 'acquisition']
+        type: Literal['stimulus', 'acquisition'] | None
         description: The acoustic waveform series can be added to the NWB file either as "stimulus" or as "acquisition".
         optional: true
-        default: stimulus
+        default: null
       iterator_options:
         type: dict | None
         description: Dictionary of options for the SliceableDataChunkIterator.
@@ -5122,6 +5669,8 @@ behavior:
         description: Deprecated.
         optional: true
         default: null
+    notes: 'Use one interface per file (file_path). Always pass parent_container: the default is stimulus and becomes acquisition
+      in NeuroConv 0.13.0'
   operant:
   - name: MedPCInterface
     module: neuroconv.datainterfaces
@@ -5175,7 +5724,8 @@ behavior:
         default: null
       metadata_key:
         type: str | None
-        description: Key of this interface's entries in the ``metadata["Behavior"]["MoseqKeyPoints"]`` registries and in ``metadata["Behavior"]["Ethograms"]``.
+        description: Key of this interface's entries in the ``metadata["Behavior"]["MoseqKeyPoints"]`` registries, in ``metadata["Behavior"]["Ethograms"]``
+          and ``metadata["Behavior"]["EthogramBouts"]``, and of its object in ``temporal_alignment``.
         optional: true
         default: null
       verbose:
@@ -5233,11 +5783,11 @@ behavior:
         optional: true
         default: null
       metadata_key:
-        type: str
+        type: str | None
         description: Key of this interface's ``VAMEProject`` entry in ``metadata["Behavior"]["Vame"]["VameProjects"]`` (also
           the prefix of its series keys).
         optional: true
-        default: VAMEProject
+        default: null
       verbose:
         type: bool
         description: Controls verbosity of the conversion process.
@@ -5258,6 +5808,34 @@ behavior:
           ``ndx-ethogram`` products. ``"both"`` (the default) writes both.
         optional: true
         default: both
+  - name: BSOiDInterface
+    module: neuroconv.datainterfaces
+    format: B-SOiD labels (.csv)
+    source_data:
+      file_path:
+        type: FilePath
+        description: 'Path to the B-SOiD labels file of one recording: the ``labels_pose`` file the app writes into the ``BSOID``
+          folder next to each pose file, or the ``bsoid_labels`` file of bsoid_umap.'
+      sampling_frequency_hz:
+        type: float | None
+        description: Frame rate of the pose, in Hz.
+        optional: true
+        default: null
+      metadata_key:
+        type: str | None
+        description: Key of this interface's entries in ``metadata["Behavior"]["Ethograms"]`` and ``metadata["Behavior"]["EthogramBouts"]``,
+          and of its object in ``temporal_alignment``.
+        optional: true
+        default: null
+      verbose:
+        type: bool
+        description: Controls verbosity of the conversion process.
+        optional: true
+        default: false
+    creates:
+    - EthogramBouts and Ethogram (ndx-ethogram)
+    conversion_options: {}
+    notes: The .mat files of the MATLAB versions (1.0 to 1.2) are not read
 icephys:
 - name: AbfInterface
   module: neuroconv.datainterfaces
@@ -5363,6 +5941,12 @@ icephys:
       description: The clamp mode, which selects the NWB series class.
       optional: true
       default: null
+    stimulus_command:
+      type: str | None
+      description: The name of the output waveform that drives the amplifier in each cycle's ``VoltageOutput`` XML (for example
+        ``"700B"``), whose command is drawn from the protocol and written as the stimulus.
+      optional: true
+      default: null
     stimulus_type:
       type: str | None
       description: What kind of run this was, written to the ``stimulus_type`` column and carried up to the sequential recording.
@@ -5402,6 +5986,22 @@ text:
     file_path:
       type: FilePath
       description: The path to the file containing time intervals data (CSV, Excel, etc.).
+    start_time_column:
+      type: str | None
+      description: The column of the file holding the start time of each interval, written as ``start_time``.
+      optional: true
+      default: null
+    stop_time_column:
+      type: str | None
+      description: The column of the file holding the stop time of each interval, written as ``stop_time``.
+      optional: true
+      default: null
+    stop_time_from_next_start:
+      type: bool
+      description: 'For a file without stop times: each interval stops at the next interval''s start, and the last one''s
+        stop is NaN.'
+      optional: true
+      default: false
     read_kwargs:
       type: dict | None
       description: Additional keyword arguments passed to the file reading function.
@@ -5437,6 +6037,22 @@ text:
     file_path:
       type: FilePath
       description: Path to the Excel file
+    start_time_column:
+      type: str | None
+      description: The column of the file holding the start time of each interval, written as ``start_time``.
+      optional: true
+      default: null
+    stop_time_column:
+      type: str | None
+      description: The column of the file holding the stop time of each interval, written as ``stop_time``.
+      optional: true
+      default: null
+    stop_time_from_next_start:
+      type: bool
+      description: 'For a file without stop times: each interval stops at the next interval''s start, and the last one''s
+        stop is NaN.'
+      optional: true
+      default: false
     read_kwargs:
       type: dict | None
       description: Passed to pandas.read_excel()
@@ -5518,9 +6134,17 @@ events:
       description: The header fields identifying which of the file's sessions to read, keyed by the header line's name ('Start
         Date', 'End Date', 'Subject', 'Experiment', 'Group', 'Box', 'Start Time', 'End Time', 'MSN') and valued as that session
         carries them.
+    event_extraction_configuration:
+      type: dict | None
+      description: The event types of a per-array file, one entry per event type keyed by its identifier, the handle ``get_event_times``
+        takes and the key of its metadata entry.
+      optional: true
+      default: null
     event_configuration:
-      type: dict
-      description: The event types of a per-array file, keyed by the MedPC variable holding their onset times (ex. 'A').
+      type: dict | None
+      description: Deprecated, and will be removed in v0.13.0.
+      optional: true
+      default: null
     time_unit:
       type: Literal['decaseconds', 'seconds', 'deciseconds', 'centiseconds', 'milliseconds'] | float
       description: What one stored value is worth, default = "seconds".
@@ -5558,9 +6182,16 @@ events:
       description: The header fields identifying which of the file's sessions to read, keyed by the header line's name ('Start
         Date', 'End Date', 'Subject', 'Experiment', 'Group', 'Box', 'Start Time', 'End Time', 'MSN') and valued as that session
         carries them.
+    event_extraction_configuration:
+      type: dict | None
+      description: One entry per event type, keyed by its identifier.
+      optional: true
+      default: null
     events_variable:
-      type: str
-      description: The MedPC variable holding every event of the session (ex. 'A').
+      type: str | None
+      description: The MedPC variable holding every event of the session (ex. 'A'), in place of ``event_extraction_configuration``.
+      optional: true
+      default: null
     time_unit:
       type: Literal['decaseconds', 'seconds', 'deciseconds', 'centiseconds', 'milliseconds'] | float
       description: What one stored value is worth, default = "seconds".
@@ -5617,10 +6248,14 @@ events:
     file_path:
       type: FilePath
       description: Path to the ``.doric`` HDF5 file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
     detection_configuration:
       type: dict | None
-      description: 'Which digital lines to read and how, keyed by the line''s ``signal_source_id`` (its ``DigitalIO`` dataset
-        key, e.g. ``{"Camera1": [{"signal_conditioning": {"binarize": "midpoint"}, "detection": "high_period"}]}``).'
+      description: Deprecated and will be removed in v0.13.0.
       optional: true
       default: null
     metadata_key:
@@ -5642,10 +6277,14 @@ events:
     file_path:
       type: FilePath
       description: Path to the DoricStudio CSV export.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
     detection_configuration:
       type: dict | None
-      description: 'Which digital lines to read and how, keyed by the line''s ``signal_source_id`` (its column name, e.g.
-        ``{"DI/O-1": [{"signal_conditioning": {"binarize": "midpoint"}, "detection": "high_period"}]}``).'
+      description: Deprecated and will be removed in v0.13.0.
       optional: true
       default: null
     metadata_key:
@@ -5692,10 +6331,14 @@ events:
     file_path:
       type: FilePath
       description: Path to the ``.ppd`` file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
     detection_configuration:
       type: dict | None
-      description: 'Which digital lines to read and how, keyed by the line''s ``signal_source_id`` (``"digital_1"`` or ``"digital_2"``,
-        e.g. ``{"digital_1": [{"signal_conditioning": {"binarize": "midpoint"}, "detection": "high_period"}]}``).'
+      description: Deprecated and will be removed in v0.13.0.
       optional: true
       default: null
     metadata_key:
@@ -5717,10 +6360,14 @@ events:
     file_path:
       type: FilePath
       description: Path to either a ``.rhd`` or a ``.rhs`` file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
     detection_configuration:
       type: dict | None
-      description: 'Which digital lines to read and how, keyed by the line''s ``signal_source_id`` (the header''s name for
-        it, e.g. ``{"DIGITAL-IN-01": [{"signal_conditioning": {"binarize": "midpoint"}, "detection": "rising"}]}``).'
+      description: Deprecated and will be removed in v0.13.0.
       optional: true
       default: null
     metadata_key:
@@ -5741,6 +6388,7 @@ events:
       default: false
   creates: *id001
   conversion_options: {}
+  notes: Use IntanAnalogEventsInterface for pulses recorded on an ADC channel
 - name: CSVEventsInterface
   module: neuroconv.datainterfaces
   format: Generic events CSV (one row per event, timestamps column)
@@ -5810,3 +6458,360 @@ events:
   creates: *id001
   conversion_options: {}
   notes: State behaviors are written as one row with a duration
+- name: SpikeGLXNIDQEventsInterface
+  module: neuroconv.datainterfaces
+  format: SpikeGLX NIDQ digital lines, or thresholded analog channels (.nidq.bin + .nidq.meta)
+  source_data:
+    folder_path:
+      type: DirectoryPath
+      description: Path to the folder containing the ``.nidq.bin`` file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  - Device (NidqBoard)
+  conversion_options: {}
+  notes: By default writes one row per change of each digital line. Set event_extraction_configuration to choose lines, edges
+    or analog channels. Pulse times come from get_event_times (see temporal-alignment.md)
+- name: SpikeGLXSyncEventsInterface
+  module: neuroconv.datainterfaces
+  format: SpikeGLX imec or OneBox sync line (SY channel)
+  source_data:
+    folder_path:
+      type: DirectoryPath
+      description: Path to the folder containing the SpikeGLX ``.bin`` and ``.meta`` files of the stream.
+    stream_id:
+      type: str
+      description: The sync stream to read, for example ``"imec0.ap-SYNC"``, ``"imec1.lf-SYNC"`` or ``"obx0-SYNC"``. ``SpikeGLXConverterPipe.get_streams``
+        lists the streams of a folder.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+  notes: By default writes the 1 Hz sync square wave, one row per change. Other lines of the word are status and error flags
+- name: BlackrockEventsInterface
+  module: neuroconv.datainterfaces
+  format: Blackrock digital input, serial input, comments and recording events (.nev)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the Blackrock event file (``.nev``).
+    event_extraction_configuration:
+      type: dict | None
+      description: 'Entries keyed by the event type identifier, each on the source ``"digital_inputs"``, ``"serial_input"``,
+        ``"comments"`` or ``"recording_events"``. ``event_selection`` keeps the events with given values of a payload field,
+        for example ``{"unparsed_data": [59136]}`` for one word captured at a strobe, or ``{"received_byte": [65]}`` for one
+        byte of the serial input.'
+      optional: true
+      default: null
+    digital_inputs_capture_mode:
+      type: Literal['16-bit on word strobe', '16-bit on bit changes', '16-bit on rising edge', '16-bit on falling edge', '8-bit
+        strobe / 8-bit bit changes', '8-bit strobe / 8-bit bit rising edge', '8-bit strobe / 8-bit bit falling edge'] | None
+      description: 'How Central captured the digital input port, as its Function list words it: ``"16-bit on word strobe"``,
+        ``"16-bit on bit changes"``, ``"16-bit on rising edge"``, ``"16-bit on falling edge"``, ``"8-bit strobe / 8-bit bit
+        changes"``, ``"8-bit strobe / 8-bit bit rising edge"`` or ``"8-bit strobe / 8-bit bit falling edge"``.'
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to output verbose text.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+  notes: By default writes the digital port as one table with one row per packet
+- name: NeuralynxEventsInterface
+  module: neuroconv.datainterfaces
+  format: Neuralynx event file (.nev)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the Neuralynx event file (``.nev``).
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to output verbose text.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+  notes: By default writes every record in one table, with event_id, ttl_value and event_string as columns
+- name: OpenEphysBinaryEventsInterface
+  module: neuroconv.datainterfaces
+  format: Open Ephys binary TTL lines and text messages (events/ folder)
+  source_data:
+    folder_path:
+      type: DirectoryPath
+      description: Path to the experiment folder to read (``Record Node 104/experiment1``).
+    event_extraction_configuration:
+      type: dict | None
+      description: The event types to write, keyed by output name, each reading the event stream named by its ``event_source``.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages, default = False.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: IntanAnalogEventsInterface
+  module: neuroconv.datainterfaces
+  format: Intan USB-board ADC channels, thresholded to events (.rhd/.rhs)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to an ``.rhd`` or ``.rhs`` file, or any chunk in a rotated session.
+    event_extraction_configuration:
+      type: dict
+      description: Entries keyed by the event type identifier.
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]``.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+    saved_files_are_split:
+      type: bool
+      description: Concatenate rotated sibling files before detection.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+  notes: event_extraction_configuration is required, because the file does not say where an event starts. Use IntanAnalogInterface
+    for the continuous traces
+- name: PlexonEventsInterface
+  module: neuroconv.datainterfaces
+  format: Plexon event channels and strobed words (.plx)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the Plexon PLX file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the desired event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: Namespace under ``metadata["Events"]``.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: Plexon2EventsInterface
+  module: neuroconv.datainterfaces
+  format: Plexon2 digital inputs and strobed words (.pl2)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the Plexon PL2 file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Map an event type name to an entry with a native channel name under ``event_source``.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: Key for this interface's Events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: NeuroExplorerEventsInterface
+  module: neuroconv.datainterfaces
+  format: NeuroExplorer Event and Marker variables (.nex/.nex5)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the NeuroExplorer file (``.nex`` or ``.nex5``).
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key under ``metadata["Events"]`` that namespaces this interface's events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to output verbose text.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: AxonEventsInterface
+  module: neuroconv.datainterfaces
+  format: Axon Binary Format tags (.abf)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Axon Binary Format file containing the tags.
+    event_extraction_configuration:
+      type: dict | None
+      description: Named extraction entries.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: Key for this file in the events metadata.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Display conversion progress.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: EDFEventsInterface
+  module: neuroconv.datainterfaces
+  format: EDF+ and BDF+ annotations (.edf/.bdf)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the EDF+ or BDF+ file.
+    event_extraction_configuration:
+      type: dict | None
+      description: Entries keyed by the desired event type identifier.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: Key under ``metadata["Events"]``.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+- name: InscopixGpioEventsInterface
+  module: neuroconv.datainterfaces
+  format: Inscopix GPIO channels, converted to events (.gpio)
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to the ``.gpio`` Inscopix file.
+    event_extraction_configuration:
+      type: dict
+      description: Entries keyed by the event type identifier.
+    metadata_key:
+      type: str | None
+      description: Key under ``metadata["Events"]`` for this interface.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print status messages, default = False.
+      optional: true
+      default: false
+  creates:
+  - EventsTable (core pynwb, in nwbfile.events)
+  conversion_options: {}
+  notes: Use InscopixGpioInterface for the channel values as TimeSeries
+- name: EthoVisionManualScoringInterface
+  module: neuroconv.datainterfaces
+  format: EthoVision XT Manual Scoring export (.xlsx), one subject
+  source_data:
+    file_path:
+      type: FilePath
+      description: Path to an EthoVision ``.xlsx`` workbook holding a Manual Scoring sheet.
+    arena_name:
+      type: str | None
+      description: Arena to select.
+      optional: true
+      default: null
+    subject_name:
+      type: str | None
+      description: Subject to select, matching the sheet's ``Subject`` column.
+      optional: true
+      default: null
+    metadata_key:
+      type: str | None
+      description: The key for this subject's events block.
+      optional: true
+      default: null
+    verbose:
+      type: bool
+      description: Whether to print progress.
+      optional: true
+      default: false
+  creates:
+  - EthogramEvents (ndx-ethogram, in nwbfile.events)
+  - EthogramBouts and Ethogram (ndx-ethogram, in behavior processing module)
+  conversion_options: {}
+  notes: Each scored state is written as an event with a duration and as a bout linked to it. Tracks are read by EthoVisionTrackInterface

@@ -8,15 +8,15 @@ reader or a tool can tell exactly what each one means.
 `metadata.yaml` and the subject metadata file.
 
 **Exit criteria**: `external_resources.yaml` lists a verified term for every value that has
-one, the user has confirmed the ones that were ambiguous, and the converter writes them into
+one, the user has confirmed the ones that were ambiguous, and the conversion writes them into
 each file. Values with no suitable term are recorded in `conversion_notes.md`. The same holds
 for `value_meanings.yaml` and the categorical columns it describes.
 
 The links are stored inside each NWB file under `/general/external_resources` using HERD
 (HDMF External Resources Data). Each reference ties a value as it is written in the file
 (the key, e.g. `"CA1"`) to a compact identifier (`entity_id`, e.g. `MBA:382`) and a
-resolvable URL (`entity_uri`). In-file HERD requires `pynwb>=4.0`. The mechanics, a tested
-helper, and the lookup endpoints are in `knowledge/external-resources.md`. The NWB guide
+resolvable URL (`entity_uri`). In-file HERD requires `pynwb>=4.0`. The mechanics
+and the lookup endpoints are in `knowledge/external-resources.md`. The NWB guide
 [Using Ontologies and Identifiers with NWB](https://nwb-overview.readthedocs.io/en/latest/external_resources_entity_guide.html)
 is the reference for which registry to use and what goes in `entity_id` and `entity_uri`.
 
@@ -135,31 +135,30 @@ species:
   Mus musculus: {id: "NCBITaxon:10090", uri: "http://purl.obolibrary.org/obo/NCBITaxon_10090"}
 strain:
   C57BL/6J: {id: "RRID:IMSR_JAX:000664", uri: "https://scicrunch.org/resolver/RRID:IMSR_JAX:000664"}
-brain_regions:
+anatomical_structures:
   CA1:
     - {id: "MBA:382", uri: "https://purl.brain-bican.org/ontology/mbao/MBA_382"}
     - {id: "UBERON:0003881", uri: "http://purl.obolibrary.org/obo/UBERON_0003881"}
-body_parts:
   left_shoulder: {id: "UBERON:0001467", uri: "http://purl.obolibrary.org/obo/UBERON_0001467"}
 ```
 
-The top-level keys the helper reads are `species`, `strain`, `institution`, `experimenter`,
-`brain_regions` (every `location` field), and `body_parts`.
+The top-level keys are `species`, `strain`, `institution`, `experimenter`, and
+`anatomical_structures`, which holds both the `location` values and the body parts. Any other
+key fails metadata validation, and so does a key with nothing under it.
 
 A key only takes effect where the file carries the same string, so `"CA1"` in the YAML does
 not annotate a location written as `"hippocampus CA1"`. Leave out a value that is still
 waiting on an answer instead of adding it with an empty term.
 
-Then add the helper from `knowledge/external-resources.md` to the conversion package and call
-it from the converter's `add_to_nwbfile`, after the interfaces have added their data. The
-same file documents the built-in support in newer NeuroConv versions, which should be used
-for species and brain regions where it is installed.
+Then load the file into the metadata in `convert_session.py`, as shown in
+`knowledge/external-resources.md` ("Writing the References"). NeuroConv writes the references
+when it writes the file.
 
 Add a section to `conversion_notes.md` listing what was annotated, which values were left
 without a term and why, and which matches the user confirmed. Include the ORCIDs and the
 ROR ID that were found, because Phase 10 needs them again for the Dandiset contributors.
 
-In stacked PRs mode, the helper, the hook in the converter, and the session-level terms
+In stacked PRs mode, the lines that load the file and the session-level terms
 (species, strain, institution, experimenters) go on the `setup` branch. The brain-region
 and body-part terms for a stream go on that stream's branch.
 
@@ -246,9 +245,9 @@ one. Use the schema version you searched and validated against. A boolean column
 `true` and `false`, and an integer code by the bare number.
 
 Then add the helper from `knowledge/value-meanings.md` ("Writing the Meanings") to the
-conversion package and call it from the same `add_to_nwbfile` override that writes the HERD
-references. If any value has HED, add `ndx-hed` to the dependencies in `pyproject.toml`,
-using the install line from the knowledge file.
+conversion package and call it from an `add_to_nwbfile` override in the converter. If any
+value has HED, add `ndx-hed` to the dependencies in `pyproject.toml`, using the install line
+from the knowledge file.
 
 Add to `conversion_notes.md` which columns were described, which values have HED, and which
 were left out and why.

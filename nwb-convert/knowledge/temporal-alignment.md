@@ -9,7 +9,7 @@ source did, with the current replacement or the fix in the comment.
 ## Where alignment happens
 
 When data streams have different clocks or start times, override `temporally_align_data_interfaces()` in the
-NWBConverter:
+NWBConverter and correct each stream through its `temporal_alignment` attribute (NeuroConv 0.11.0 or later):
 
 ```python
 class <ConversionName>NWBConverter(NWBConverter):
@@ -17,63 +17,150 @@ class <ConversionName>NWBConverter(NWBConverter):
 
     def temporally_align_data_interfaces(self, metadata: dict | None = None, conversion_options: dict | None = None):
         if "Behavior" in self.data_interface_objects:
-            behavior_interface = self.data_interface_objects["Behavior"]
             time_shift = ...  # offset of the behavior clock from the reference clock, from the Phase 4 sync plan
-            original_timestamps = behavior_interface.get_original_timestamps()
-            behavior_interface.set_aligned_timestamps(original_timestamps + time_shift)
+            self.data_interface_objects["Behavior"].temporal_alignment.shift_times(time_shift)
 ```
 
-These methods exist on `BaseTemporalAlignmentInterface`. A custom interface that must be aligned subclasses it and implements `get_original_timestamps`, `get_timestamps` and `set_aligned_timestamps`.
+`run_conversion` calls this method. `create_nwbfile` and `add_to_nwbfile` do not, so call it yourself before
+either of them. Call it only once per converter, because shifts and remaps add up.
+
+`interface.temporal_alignment` holds one entry for each object that has its own times, such as a recording
+segment, an imaging series, a video, or a type of event. `interface.temporal_alignment.keys()` lists them. A
+converter has the same attribute with one more level: `converter.temporal_alignment["Behavior"]`.
 
 | Method | When to use |
 |--------|-------------|
-| `interface.get_original_timestamps()` | Get timestamps before any alignment |
-| `interface.set_aligned_timestamps(timestamps)` | Replace all timestamps |
-| `interface.set_aligned_starting_time(t)` | Shift starting time for regularly sampled data |
-| `interface.align_by_interpolation(unaligned_timestamps, aligned_timestamps)` | Map this interface's clock onto the reference clock through matched sync times |
-| `SpikeGLXNIDQInterface.get_event_times_from_ttl(channel_name)` | Rising-edge times of a TTL on a NIDQ channel (`"XA2"`) |
-| `interface.set_aligned_interval_times(start_times, stop_times)` | Custom method for interval-based interfaces |
+| `interface.temporal_alignment[key].get_times()` | Read the current times of one object |
+| `interface.temporal_alignment.shift_times(delta)` | Move the times by `delta` seconds. Repeated calls add up |
+| `interface.temporal_alignment.move_earliest_observation_to(t)` | Move the times so that the first one is at `t` |
+| `interface.temporal_alignment.remap_times(local_sync_times=..., reference_sync_times=...)` | Map this clock onto the reference clock through matched sync times |
+| `interface.temporal_alignment[key].set_times(times)` | Replace all times of one object with an array of the same length. Sortings do not support it |
 
-## TTL pulses
+`shift_times`, `move_earliest_observation_to`, and `remap_times` act on every object of an interface when called on
+`interface.temporal_alignment`, and on one object when called on `interface.temporal_alignment[key]`. Called on
+`converter.temporal_alignment`, they act on every interface.
 
-Use NeuroConv's helpers for edge detection and alignment instead of thresholding and interpolating by hand.
+These methods replace `get_original_timestamps`, `get_timestamps`, `set_aligned_timestamps`,
+`set_aligned_starting_time`, `set_aligned_segment_starting_times`, and `align_by_interpolation`, which are
+deprecated and will be removed in NeuroConv 0.13.0. Do not use them in new code.
+
+## Custom interfaces
+
+NeuroConv has no public class for an interface that can be aligned. `BaseTemporalAlignmentInterface` is
+deprecated. Subclass `BaseDataInterface`, hold the alignment component in `self.temporal_alignment`, and take the
+times from it when writing:
 
 ```python
-from neuroconv import NWBConverter
-from neuroconv.datainterfaces import SpikeGLXNIDQInterface
+import numpy as np
+from neuroconv import BaseDataInterface
+from neuroconv._temporal_alignment import _TemporalAlignment  # private module: check it when updating NeuroConv
+from pydantic import FilePath
+from pynwb import NWBFile, TimeSeries
 
 
-class MyConverter(NWBConverter):
-    data_interface_classes = dict(NIDQ=SpikeGLXNIDQInterface, Behavior=MyBehaviorInterface)
+class RunningSpeedInterface(BaseDataInterface):
+    """Interface for running speed logged as two columns: time (s) and speed (m/s)."""
 
-    def temporally_align_data_interfaces(self, metadata=None, conversion_options=None):
-        nidq_interface = self.data_interface_objects["NIDQ"]
-        behavior_interface = self.data_interface_objects["Behavior"]
+    def __init__(self, file_path: FilePath):
+        super().__init__(file_path=file_path)
+        self.temporal_alignment = _TemporalAlignment()
+        self.temporal_alignment._add_time_bearing_object(key="running_speed", get_native_times=self._read_times)
 
-        # Rising-edge times on the NIDQ clock. Name the channel as the board does ("XA2", not "nidq#XA2").
-        ttl_times = nidq_interface.get_event_times_from_ttl(channel_name="XA2")
+    def _read_times(self) -> np.ndarray:
+        return np.loadtxt(self.source_data["file_path"], delimiter=",", usecols=0)
 
-        # The same events as logged on the behavior clock
-        behavior_sync_times = ...
-        behavior_interface.align_by_interpolation(
-            unaligned_timestamps=behavior_sync_times,
-            aligned_timestamps=ttl_times[: len(behavior_sync_times)],
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict | None = None, stub_test: bool = False):
+        end = 100 if stub_test else None
+        speed = np.loadtxt(self.source_data["file_path"], delimiter=",", usecols=1)
+        times = self.temporal_alignment["running_speed"].get_times()  # native times plus any correction
+        nwbfile.add_acquisition(
+            TimeSeries(name="running_speed", description="...", data=speed[:end], unit="m/s", timestamps=times[:end])
         )
 ```
 
-For TTLs recorded by other systems, read the trace and pass it to
+An interface without `temporal_alignment` is not included when a method is called on
+`converter.temporal_alignment`. NeuroConv only warns about it, so its data stay on their own clock.
+
+## TTL pulses
+
+Use NeuroConv's events interfaces for edge detection and `remap_times` for alignment instead of thresholding and
+interpolating by hand.
+
+```python
+from neuroconv import NWBConverter
+from neuroconv.datainterfaces import SpikeGLXNIDQEventsInterface
+
+
+class MyConverter(NWBConverter):
+    data_interface_classes = dict(NIDQEvents=SpikeGLXNIDQEventsInterface, Behavior=MyBehaviorInterface)
+
+    def temporally_align_data_interfaces(self, metadata=None, conversion_options=None):
+        # Rising-edge times on the NIDQ clock
+        ttl_times = self.data_interface_objects["NIDQEvents"].get_event_times("trial_start")
+
+        # The same events as logged on the behavior clock
+        behavior_sync_times = ...
+        assert len(ttl_times) == len(behavior_sync_times), "Match the pulses before aligning"
+        self.data_interface_objects["Behavior"].temporal_alignment.remap_times(
+            local_sync_times=behavior_sync_times, reference_sync_times=ttl_times
+        )
+```
+
+`event_extraction_configuration` in the `source_data` names each type of event and says how to detect it:
+
+```python
+source_data["NIDQEvents"] = dict(
+    folder_path=str(spikeglx_folder_path),
+    event_extraction_configuration={
+        # Digital line 2 of the word XD0
+        "camera_frame": {
+            "event_source": "XD0",
+            "event_detection": {"lines": [2], "on_change": {"onset": "rising"}},
+        },
+        # A pulse recorded on the analog channel XA2, cut halfway between its low and high values
+        "trial_start": {
+            "event_source": "XA2",
+            "signal_conditioning": {"binarize": "midpoint"},
+            "event_detection": {"on_change": {"onset": "rising"}},
+        },
+    },
+)
+```
+
+- `SpikeGLXNIDQEventsInterface.get_available_event_sources(folder_path=...)` lists the sources of a recording.
+- Use `{"onset": "rising", "end": "falling"}` to write each pulse with its duration.
+- `"midpoint"` is halfway between the minimum and maximum of the recording. On a noisy channel it can report many
+  false edges, so compare the number of events with the number of pulses you expect. To set the threshold yourself,
+  use `{"stored_value": value}`, in the integer units of the file.
+- The interface also writes these events to the NWB file. This is usually wanted, because it keeps a record of the
+  sync signal.
+- Events interfaces for other systems have the same `get_event_times` method. They are listed in the `events`
+  category of `knowledge/neuroconv-interfaces.yaml`.
+
+For a system with no events interface, read the trace and pass it to
 `neuroconv.tools.signal_processing.get_rising_frames_from_ttl(trace, threshold=None)` (or
-`get_falling_frames_from_ttl`). It returns frame indices; index the stream's timestamps with them
+`get_falling_frames_from_ttl`). It returns frame indices. Index the stream's timestamps with them
 (`timestamps[rising_frames]`) so the stream's start time is kept. The threshold defaults to the trace mean.
 
 ## Starting time offset
 
 ```python
-interface.set_aligned_starting_time(offset_seconds)
+interface.temporal_alignment.shift_times(offset_seconds)
 ```
 
 Real example: cai-lab-to-nwb's Miniscope timestamps can start below zero. The converter moves the session start
-time back by that amount in `get_metadata` and shifts every other stream forward by the same amount.
+time back by that amount in `get_metadata` and shifts every stream forward by the same amount. The example uses
+the deprecated methods and shifts each interface separately. With `temporal_alignment`, the whole
+`temporally_align_data_interfaces` method is:
+
+```python
+    def temporally_align_data_interfaces(self, metadata: dict | None = None, conversion_options: dict | None = None):
+        if "MiniscopeImaging" in self.data_interface_objects:
+            imaging_alignment = self.data_interface_objects["MiniscopeImaging"].temporal_alignment
+            first_time = min(imaging_alignment[key].get_times()[0] for key in imaging_alignment.keys())
+            if first_time < 0.0:
+                self.temporal_alignment.shift_times(-first_time)  # every interface of the converter
+```
 
 Source: https://github.com/catalystneuro/cai-lab-to-nwb/blob/a37dadafecaec507669c25baa705333460e0f48d/src/cai_lab_to_nwb/zaki_2024/zaki_2024_nwbconverter.py#L22-L100
 
@@ -85,6 +172,7 @@ class Zaki2024NWBConverter(NWBConverter):
 
         if "MiniscopeImaging" in self.data_interface_objects:
             imaging_interface = self.data_interface_objects["MiniscopeImaging"]
+            # OUTDATED: get_original_timestamps is deprecated; use imaging_interface.temporal_alignment[key].get_times()
             imaging_timestamps = imaging_interface.get_original_timestamps()
             # If the first timestamp in the imaging data is negative, adjust the session start time
             # to ensure all timestamps are positive. This is done by shifting the session start time
@@ -95,6 +183,7 @@ class Zaki2024NWBConverter(NWBConverter):
                 metadata["NWBFile"].update(session_start_time=session_start_time - time_shift)
         return metadata
 
+    # OUTDATED: get_original_timestamps, set_aligned_timestamps and set_aligned_starting_time are deprecated; use the version above
     def temporally_align_data_interfaces(self, metadata: dict | None = None, conversion_options: dict | None = None):
         if "MiniscopeImaging" in self.data_interface_objects:
             imaging_interface = self.data_interface_objects["MiniscopeImaging"]
@@ -149,14 +238,33 @@ class Zaki2024NWBConverter(NWBConverter):
 ## Interpolation between clocks
 
 ```python
-interface.align_by_interpolation(
-    unaligned_timestamps=sync_times_in_this_clock,
-    aligned_timestamps=sync_times_in_reference_clock
+interface.temporal_alignment.remap_times(
+    local_sync_times=sync_times_in_this_clock,
+    reference_sync_times=sync_times_in_reference_clock,
 )
 ```
 
-This uses `np.interp`, so timestamps outside the range of the sync times are clamped to the first or
-last aligned value. `TimeIntervalsInterface.align_by_interpolation` also takes a `column` argument.
+`local_sync_times` must be on the clock that `get_times()` currently reports. If the interface was already shifted,
+shift the sync times by the same amount.
+
+By default this uses `np.interp`, so times outside the range of the sync times are clamped to the first or last
+reference value. To extrapolate instead, pass a function that takes the times, the local sync times, and the
+reference sync times:
+
+```python
+from scipy.interpolate import interp1d
+
+
+def extrapolate(times, local_sync_times, reference_sync_times):
+    return interp1d(local_sync_times, reference_sync_times, fill_value="extrapolate")(times)
+
+
+interface.temporal_alignment.remap_times(
+    local_sync_times=sync_times_in_this_clock,
+    reference_sync_times=sync_times_in_reference_clock,
+    interpolation_function=extrapolate,
+)
+```
 
 Real example: reimer-arenkiel-lab-to-nwb maps treadmill times from the behavior clock onto the odor clock through
 the imaging frame times both clocks recorded. It uses `interp1d` with `fill_value="extrapolate"`, so times outside

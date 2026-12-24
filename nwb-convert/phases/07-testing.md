@@ -51,7 +51,7 @@ with NWBHDF5IO("/path/to/output/session.nwb", "r") as io:
 
 #### Check the Ontology Annotations
 
-Phase 6 wired HERD references into the converter. Confirm they were written by adding this
+Phase 6 wired HERD references into the conversion. Confirm they were written by adding this
 inside the `with` block above:
 
 ```python
@@ -128,6 +128,9 @@ nwbinspector /path/to/output/stub --config dandi
 ```
 
 ### Step 7: Run the Whole Conversion
+
+Commit the conversion code first, and push it if Phase 1 configured a remote. NeuroConv records in each file a link
+to the commit of the script that made it, and it warns when the script has uncommitted or unpushed changes.
 
 Repeat Step 6 with `stub_test=False` and a separate output folder. A full conversion can take hours, so tell the
 user how many sessions and how much data it covers before starting, and run it in the background. Check the

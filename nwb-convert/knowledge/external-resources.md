@@ -250,112 +250,56 @@ curl -s -o /dev/null -w "%{redirect_url}\n" "https://bioregistry.io/MBA:382"
 
 ## Writing the References
 
-Add this module to the conversion package (e.g. `external_resources.py` next to the
-converter). It reads the mapping from `external_resources.yaml` and writes a reference
-wherever the file carries a matching value:
+NeuroConv 0.11.0 and later write the references themselves. `run_conversion` reads the terms from
+`metadata["ExternalResources"]` and writes a reference wherever the file carries a matching value.
+Load `external_resources.yaml` in `convert_session.py`, after `metadata.yaml` is merged and before
+`run_conversion`:
 
 ```python
-from hdmf.common import DynamicTable
-from pynwb import NWBFile
-from pynwb.resources import HERD
-
-
-def add_external_resources(nwbfile: NWBFile, terms: dict) -> None:
-    """Write the terms in external_resources.yaml into the file as HERD references."""
-    herd = nwbfile.external_resources
-    is_new_herd = herd is None
-    if is_new_herd:
-        herd = HERD()
-    elif nwbfile.get_read_io() is not None:
-        return  # references already stored on disk cannot be extended
-
-    def annotate(container, kind, value, attribute=None):
-        found = (terms.get(kind) or {}).get(value) or []
-        key = value
-        for term in found if isinstance(found, list) else [found]:
-            herd.add_ref(container=container, attribute=attribute, key=key, entity_id=term["id"], entity_uri=term["uri"])
-            if isinstance(key, str):
-                # Several terms for one value share one key; a second string key would duplicate the references.
-                key = herd.get_key(key_name=value)
-                key = key[-1] if isinstance(key, list) else key
-
-    # Scalar fields of the file and the subject
-    if nwbfile.institution:
-        annotate(nwbfile, "institution", nwbfile.institution, attribute="institution")
-    for experimenter in nwbfile.experimenter or []:
-        annotate(nwbfile, "experimenter", experimenter, attribute="experimenter")
-    if nwbfile.subject is not None:
-        for field in ("species", "strain"):
-            if getattr(nwbfile.subject, field, None):
-                annotate(nwbfile.subject, field, getattr(nwbfile.subject, field), attribute=field)
-
-    # Every anatomical `location` (table columns and scalar attributes) and every ndx-pose body part
-    for neurodata_object in nwbfile.all_children():
-        if isinstance(neurodata_object, DynamicTable) and "location" in neurodata_object.colnames:
-            column = neurodata_object["location"]
-            for value in dict.fromkeys(column.data):
-                annotate(column, "brain_regions", value)
-        elif type(neurodata_object).__name__ == "Skeleton":
-            for value in dict.fromkeys(neurodata_object.nodes):
-                annotate(neurodata_object, "body_parts", value, attribute="nodes")
-        elif isinstance(getattr(neurodata_object, "location", None), str):
-            annotate(neurodata_object, "brain_regions", neurodata_object.location, attribute="location")
-
-    if is_new_herd and len(herd.keys) > 0:
-        nwbfile.external_resources = herd
+external_resources_path = Path(__file__).parent / "external_resources.yaml"
+metadata["ExternalResources"] = load_dict_from_file(external_resources_path)
 ```
 
-Call it from the converter, after the interfaces have added their data, so the electrodes
-table and imaging planes exist:
+Do not return the terms from the converter's `get_metadata()`. In NeuroConv 0.11.0 this makes `run_conversion`
+fail with `KeyError: 'type'`.
+
+The file can have five maps:
+
+| Map | Values it annotates |
+|-----|---------------------|
+| `species` | `Subject.species` |
+| `strain` | `Subject.strain` |
+| `anatomical_structures` | Every `location` field listed in Step 1 of the phase, and the `nodes` of each `ndx-pose` `Skeleton` |
+| `experimenter` | `NWBFile.experimenter` |
+| `institution` | `NWBFile.institution` |
+
+- A map with any other name, or a map with no entries under it (`strain:`), fails metadata validation. Leave out
+  the maps that are not needed. A file with no terms yet contains `{}`.
+- NeuroConv does not propose terms or check them. Every term comes from the lookups in Step 2 of the phase.
+- The references are written just before the file is saved, so data added to the in-memory `NWBFile` with PyNWB
+  are annotated too.
+- `create_nwbfile` and `add_to_nwbfile` do not write references. When the file is then written with
+  `configure_and_write_nwbfile`, pass `metadata=metadata`.
+
+For a script that writes with PyNWB alone, call the function that NeuroConv uses:
 
 ```python
-from pathlib import Path
+from neuroconv.tools.external_resources import add_external_resources_to_nwbfile
 
-from neuroconv import NWBConverter
-from neuroconv.utils import load_dict_from_file
-
-from .external_resources import add_external_resources
-
-
-class <ConversionName>NWBConverter(NWBConverter):
-
-    def add_to_nwbfile(self, nwbfile, metadata, conversion_options=None):
-        super().add_to_nwbfile(nwbfile=nwbfile, metadata=metadata, conversion_options=conversion_options)
-        terms = load_dict_from_file(Path(__file__).parent / "external_resources.yaml")
-        add_external_resources(nwbfile=nwbfile, terms=terms)
+add_external_resources_to_nwbfile(nwbfile, metadata={"ExternalResources": terms})
 ```
 
-To annotate a field the helper does not cover, add a branch for it that calls `annotate`
-with the object and the attribute name, and add a matching top-level key to the YAML.
+To annotate a field that none of the maps covers, add the reference with `herd.add_ref` as shown in
+"Anatomy of a Reference", in the converter's `add_to_nwbfile` after the interfaces have added their data. Assign
+the new `HERD` to `nwbfile.external_resources`. NeuroConv adds its references to the same object.
 
-## Built-In Support in NeuroConv
-
-NeuroConv versions after 0.10.2 ship `neuroconv.tools.external_resources`, which handles
-species and brain regions without the helper. Check whether the installed version has it:
-
-```bash
-python -c "import neuroconv.tools.external_resources" 2>/dev/null && echo "built-in" || echo "use the helper"
-```
-
-When it is available:
-
-- `infer_species_external_resources(nwbfile)` and
-  `infer_brain_region_external_resources(nwbfile)` propose terms from the values in a
-  populated `NWBFile`, using curated offline tables. Treat the result as candidates for
-  Step 2 of the phase, not as a replacement for checking them.
-- Terms placed in `metadata.yaml` under `ExternalResources`, with the maps `species` and
-  `brain_regions` in the same shape as `external_resources.yaml`, are written by
-  `run_conversion` automatically. Move those two maps there and keep the remaining fields
-  (strain, institution, experimenters, body parts) in `external_resources.yaml` for the helper. The two
-  compose: NeuroConv extends the HERD the helper created.
-
-See https://neuroconv.readthedocs.io/en/main/user_guide/ontology.html.
+See https://neuroconv.readthedocs.io/en/stable/user_guide/ontology.html.
 
 ## Annotating Files That Are Already Written
 
 References are added when a file is first written. A file that already stores HERD
-references on disk cannot take more (the helper above returns without changing it), and rewriting uploaded files only to add annotations is
-rarely worth it. For a dataset that is already converted or published, build one standalone
+references on disk cannot take more (NeuroConv skips it with a warning), and rewriting uploaded
+files only to add annotations is rarely worth it. For a dataset that is already converted or published, build one standalone
 HERD that covers every file and save it next to the dataset. The PyNWB tutorial linked at
 the top does this for a Dandiset by streaming each file. The core of it is:
 

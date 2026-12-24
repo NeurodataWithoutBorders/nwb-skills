@@ -1,4 +1,4 @@
-neuroconv
+neuroconv>=0.11.0
 spikeinterface
 roiextractors
 ndx-pose

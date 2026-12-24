@@ -100,8 +100,13 @@ available — some NWB is better than no NWB. Document the data provenance in
 - **SpikeGLX** — the meta file is essential; make sure .bin and .meta are co-located
 - **Suite2p** — look for the `suite2p/plane0/` directory structure
 - **Multiple probes** — SpikeGLX uses imec0, imec1, etc. `SpikeGLXConverterPipe(folder_path=...)` (from
-  `neuroconv.converters`) loads every SpikeGLX stream (each probe's ap and lf, nidq, and sync channels) in one
-  converter; prefer it over one `SpikeGLXRecordingInterface` per stream
+  `neuroconv.converters`) loads every SpikeGLX stream (each probe's ap and lf, the NIDQ analog channels, and the
+  events on the NIDQ digital lines and the sync channels) in one converter; prefer it over one
+  `SpikeGLXRecordingInterface` per stream
+- **TTL pulses and other digital events**: use the acquisition system's events interface (the `events` category of
+  `knowledge/neuroconv-interfaces.yaml`) before writing a custom reader
+- **Neuralynx recordings with gaps**: `NeuralynxRecordingInterface` raises an error unless `gap_tolerance_ms` is
+  given. Find out from the user why the recording has gaps before choosing a value
 
 ### Damaged or Incomplete Sessions
 

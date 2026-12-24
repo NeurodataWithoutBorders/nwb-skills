@@ -24,6 +24,9 @@ The extension defines:
 NeuroConv has built-in interfaces for the major pose estimation tools:
 - `DeepLabCutInterface`: DLC `.h5` or `.csv` output
 - `SLEAPInterface`: SLEAP `.slp` output (one interface per track for multi-animal files)
+- `DANNCEInterface`: DANNCE and social DANNCE 3D `.mat` output (one interface per animal)
+- `AniposeInterface`: Anipose 3D `.csv` output, with the cameras from `calibration.toml`
+- `OptiTrackInterface`: skeletons, marker sets, and rigid bodies from an OptiTrack Motive `.csv` export
 - `LightningPoseDataInterface` (`neuroconv.datainterfaces`) or `LightningPoseConverter` (`neuroconv.converters`):
   Lightning Pose `.csv` output plus the original video
 

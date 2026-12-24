@@ -1,7 +1,7 @@
 # Large Data and Storage Settings
 
 In a NeuroConv conversion, pass plain arrays (or a lazy iterator for data larger than memory) to PyNWB
-objects. `run_conversion` chunks and compresses every dataset (gzip by default) for both `backend="hdf5"`
+objects. `run_conversion` chunks and compresses every dataset (gzip level 4 by default) for both `backend="hdf5"`
 and `backend="zarr"`. Do not wrap data in `H5DataIO`: NeuroConv skips any dataset already wrapped in a
 `DataIO` when it builds the backend configuration, so the dataset gets HDF5's default chunking, ignores
 any `backend_configuration` edits, and loses its compression settings under `backend="zarr"`.
@@ -31,6 +31,8 @@ Build the in-memory file, edit the default configuration, and write it. `run_con
 ```python
 from neuroconv.tools.nwb_helpers import configure_and_write_nwbfile
 
+# create_nwbfile does not align the interfaces, so do it first
+converter.temporally_align_data_interfaces(metadata=metadata, conversion_options=conversion_options)
 nwbfile = converter.create_nwbfile(metadata=metadata, conversion_options=conversion_options)
 backend_configuration = converter.get_default_backend_configuration(nwbfile=nwbfile, backend="hdf5")
 print(backend_configuration)                           # every dataset with its chunk shape and compressors
@@ -42,9 +44,13 @@ dataset_configuration.compressors = ["gzip"]
 dataset_configuration.compressor_options = [{"level": 9}]
 
 configure_and_write_nwbfile(
-    nwbfile=nwbfile, nwbfile_path=nwbfile_path, backend_configuration=backend_configuration
+    nwbfile=nwbfile,
+    nwbfile_path=nwbfile_path,
+    backend_configuration=backend_configuration,
+    metadata=metadata,  # writes the ontology terms from Phase 6
 )
 ```
 
 Pick a chunk shape that matches the common read pattern, for example one frame per chunk for imaging
-(`(1, height, width)`). `backend="zarr"` writes NWB-Zarr with the same configuration API.
+(`(1, height, width)`). `backend="zarr"` writes NWB-Zarr with the same configuration API. It
+requires Python 3.12 or later and writes Zarr format 3.
