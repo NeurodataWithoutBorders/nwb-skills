@@ -68,6 +68,7 @@ NWB Inspector reports five severity levels:
 
 - **Time-first data orientation**: the first dimension of `data` must be time. If your array is `(channels, timepoints)`, transpose it to `(timepoints, channels)`. Timestamps must match the length of the first dimension. (`check_data_orientation`, `check_timestamps_match_first_dimension`)
 - **SI units**: `unit` should be SI where possible (meters, seconds, volts, amperes). Use `conversion` parameter instead of transforming data. Every TimeSeries needs a `unit`. (`check_missing_unit`)
+- **Gains and units come from a source**: take every `conversion`, `channel_conversion`, `offset`, and `unit` from the source file, the equipment's documentation, or the user, and record where it came from in `conversion_notes.md`. When a recording has no gain, NeuroConv only warns and writes an `ElectricalSeries` with `conversion=1.0`, which labels raw counts as volts. Treat that warning as an open question and ask the user. If the user does not know the value either, do not pick a plausible one. Tell the user that the stream cannot be scaled, and ask whether to leave it out or to include it with a `description` that says the values are unscaled. NWB Inspector flags integer data with no scaling set, but it cannot tell that a gain is wrong. (`check_electrical_series_unscaled_data`)
 - **Timestamps must be in seconds**: all timestamps are in seconds relative to `session_start_time`.
 - **Timestamps must be ascending**: timestamps array must be sorted in ascending order. (`check_timestamps_ascending`)
 - **No NaN in timestamps**: timestamps must never contain NaN values. (`check_timestamps_without_nans`)
@@ -76,7 +77,7 @@ NWB Inspector reports five severity levels:
 - **Use chunking and compression**: NeuroConv applies both by default. Pass plain arrays, not `H5DataIO`-wrapped data, and change settings through the backend configuration (see `knowledge/pynwb-advanced-io.md`).
 - **`resolution`**: set to `-1.0` if unknown. Otherwise, provide the smallest meaningful difference between data values. (`check_resolution`)
 - **Rate must be positive and nonzero**: if using `rate`, it must be > 0. (`check_rate_is_not_zero`, `check_rate_is_positive`)
-- **Use appropriate TimeSeries subtypes**: don't use bare `TimeSeries` when a more specific type exists (e.g., `ElectricalSeries` for ephys, `SpatialSeries` for position).
+- **Use appropriate TimeSeries subtypes**: don't use bare `TimeSeries` when a more specific type exists (e.g., `ElectricalSeries` for ephys, `SpatialSeries` for position). Missing metadata, such as electrode locations, is not a reason to use `TimeSeries`. Ask the user for it.
 - **Breaks in continuity**: if there are gaps in recording, either use separate `TimeSeries` objects or provide explicit `timestamps` (not `rate`) to capture the gaps.
 
 ## Tables (DynamicTable)

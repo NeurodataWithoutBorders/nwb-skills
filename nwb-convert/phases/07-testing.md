@@ -49,6 +49,15 @@ with NWBHDF5IO("/path/to/output/session.nwb", "r") as io:
     print(nwbfile)
 ```
 
+#### Check the Scaling
+
+For each stream with a physical unit, compute `data * conversion + offset` on a sample of the data
+(also multiply by `channel_conversion` if it is set), and check that the values are plausible. For
+example, extracellular voltages are usually well below 10 mV. An `ElectricalSeries` that stores
+integers with `conversion=1.0` and no `channel_conversion` has almost certainly lost its gain. Trace
+each factor to its source in `conversion_notes.md`. If a factor has no source, ask the user (see "Gains
+and units come from a source" in `knowledge/nwb-best-practices.md`).
+
 #### Check the Ontology Annotations
 
 Phase 6 wired HERD references into the converter. Confirm they were written by adding this
