@@ -1,11 +1,10 @@
 ---
 name: nwb-convert
 description: >
-  Lead a conversation to convert neurophysiology data to NWB format and publish on DANDI.
-  Guides the user (typically a lab experimentalist) through experiment discovery, data inspection,
-  metadata collection, synchronization analysis, code generation, ontology annotation, testing, DANDI upload,
-  Dandiset metadata, and example notebook generation. Generates a documented, pip-installable git repo using
-  NeuroConv and PyNWB.
+  Convert neurophysiology data to NWB format and publish on DANDI. Guides through experiment
+  discovery, data inspection, metadata collection, synchronization, code generation, ontology
+  annotation, testing, upload, and Dandiset metadata. Generates a pip-installable conversion
+  repo using NeuroConv and PyNWB.
 argument-hint: "[data path | Google Drive URL | conversion repo] [--stacked]"
 ---
 
@@ -131,8 +130,9 @@ Phase 1 Step 0b creates a uv environment in the conversion repo with `neuroconv`
 `nwbinspector`, and `remfile`, then installs the NeuroConv extra for each file format
 (CLI mode only; NWB GUIDE bundles everything).
 
-When data is hosted on Google Drive, rclone mounts the folder as a local read-only
-filesystem (`rclone nfsmount` on macOS, `rclone mount` with FUSE on Linux). See
+When data is hosted on Google Drive, the user chooses between giving a local copy and mounting
+the folder with rclone as a local read-only filesystem (`rclone nfsmount` on macOS, `rclone mount`
+with FUSE on Linux). Install and use rclone only if the user chooses it. See Phase 1 Step 0c and
 `knowledge/google-drive-mount.md`.
 
 ## Key References
@@ -201,8 +201,8 @@ generously — they make the conversation faster and reduce ambiguity.
    (timezone-aware session start time, Subject fields, time-first data, and the rest).
 7. Keep the user informed of what you're doing and why.
 8. When data is sourced from Google Drive, all generated code (convert_session.py,
-    convert_all_sessions.py) must reference the LOCAL mount path, never the Google
-    Drive URL. The rclone mount makes remote files appear as local files.
+    convert_all_sessions.py) must reference the path of the LOCAL copy or mount, never the
+    Google Drive URL.
 9. PREFER raw acquisition data over lab-processed derivatives. If you see trialized
     structs, pre-computed averages, or custom post-processing artifacts, ask if the
     original acquisition files are available. Accept processed data gracefully when
@@ -214,4 +214,8 @@ generously — they make the conversation faster and reduce ambiguity.
 11. NEVER write a HED tag from memory, and NEVER invent what a coded value means. Find tags by
     searching the HED schema and validate every string. Take the meaning of a value from the
     lab. Leave a value without HED, or a column without meanings, rather than guess.
+12. NEVER install software on the user's computer, or run a command with `sudo`, without asking
+    first. Say what it is, why the conversion needs it, and which command you will run. This does
+    not apply to Python packages in a virtual environment that this skill creates. NEVER pipe a
+    downloaded script into a shell.
 </instructions>

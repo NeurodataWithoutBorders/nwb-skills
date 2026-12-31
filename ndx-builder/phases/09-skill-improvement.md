@@ -59,11 +59,12 @@ Common files to update:
 - `ndx-builder/phases/*.md` — phase-specific instructions
 - `ndx-builder/knowledge/*.md` — API references and examples
 - `ndx-builder/SKILL.md` — top-level rules and instructions
+- `ndx-builder/apm.yml` and `.claude-plugin/marketplace.json` — raise the version, as `docs/development.md` describes
 
 ### Step 5: Open a PR
 
 ```bash
-git add ndx-builder/
+git add ndx-builder/ .claude-plugin/marketplace.json
 git commit -m "Improve ndx-builder skill based on ndx-<extension-name> experience"
 git push -u origin improve-ndx-builder-from-<extension-name>
 

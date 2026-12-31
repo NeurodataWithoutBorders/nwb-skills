@@ -11,6 +11,9 @@ from pathlib import Path
 
 import pytest
 
+# The static security scan fails on bytecode in a skill that another Python version wrote
+sys.dont_write_bytecode = True
+
 REPO = Path(os.environ.get("SKILL_REPO", Path(__file__).resolve().parents[2]))
 KNOWLEDGE = REPO / "nwb-convert/knowledge/external-resources.md"
 PHASE = REPO / "nwb-convert/phases/06-ontology-annotation.md"
