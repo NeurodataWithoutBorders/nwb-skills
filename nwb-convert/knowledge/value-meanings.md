@@ -21,7 +21,7 @@ The meanings need nothing beyond PyNWB. The HED part needs `ndx-hed` 0.3.0 or la
 first release that supports `pynwb>=4`:
 
 ```bash
-pip install "ndx-hed>=0.3.0"
+uv pip install "ndx-hed>=0.3.0"
 ```
 
 If it cannot be installed (for example in NWB GUIDE, where the packages are bundled), write

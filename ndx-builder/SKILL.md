@@ -1,9 +1,9 @@
 ---
 name: ndx-builder
 description: >
-  Guide users through creating NWB Neurodata Extensions (NDX) — from requirements
-  gathering and type design through scaffolding with ndx-template, spec definition,
-  Python API implementation, testing, and publishing to PyPI/NDX Catalog.
+  Create NWB Neurodata Extensions (NDX). Guides through requirements gathering, type design,
+  scaffolding with ndx-template, spec definition, Python API implementation, testing, and
+  publishing to PyPI and the NDX Catalog.
 user_invocable: true
 argument: Optional name for the extension (e.g., "ndx-my-extension") or path to existing extension repo
 tools:

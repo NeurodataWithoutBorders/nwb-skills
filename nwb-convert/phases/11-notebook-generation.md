@@ -175,13 +175,16 @@ Jupyter installed. `JUPYTER_PREFER_ENV_PATH=1` makes Jupyter use this environmen
 kernel even when the user has their own `python3` kernel registered.
 
 ```bash
-uv venv --python 3.13 notebook-env
-source notebook-env/bin/activate
+uv venv --python 3.13 --no-python-downloads notebook-env &&
+source notebook-env/bin/activate &&
 uv pip install -r example-notebooks/<dandiset_id>/<lab_name>/<mnemonic>/requirements.in jupyter
 export JUPYTER_PREFER_ENV_PATH=1
 cd example-notebooks/<dandiset_id>/<lab_name>/<mnemonic>
 jupyter execute --inplace --timeout=600 <dandiset_id>_demo.ipynb
 ```
+
+If uv finds no Python 3.13, ask the user whether uv may download it, as in Phase 1 Step 0b, before
+you run the commands without `--no-python-downloads`.
 
 `--inplace` saves the outputs into the notebook, so you can read them and they render on
 GitHub after submission. The lock script in Step 5 keeps them.

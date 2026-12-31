@@ -15,11 +15,10 @@ and approved every change.
 ### Step 1: Load the dandiset-metadata Skill
 
 The metadata work is done by the `dandiset-metadata` skill, maintained by the DANDI project
-at https://github.com/dandi/dandi-skills. It is a dependency of this plugin, so in Claude
-Code it is normally installed already; invoke it and follow its workflow.
+at https://github.com/dandi/dandi-skills. If it is installed, invoke it and follow its
+workflow.
 
-If it is not available (for example inside NWB GUIDE, or when this skill was installed
-by copying the folder), fetch it and read its instructions directly:
+If it is not installed, fetch it and read its instructions directly:
 
 ```bash
 SKILLS=~/.cache/dandi-skills

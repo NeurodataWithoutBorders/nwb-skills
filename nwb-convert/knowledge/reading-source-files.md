@@ -12,13 +12,13 @@ mat = loadmat(file_path)
 data = mat["variable_name"]
 
 # More robust alternative to scipy.io.loadmat (handles more MATLAB types)
-# pip install pymatreader
+# uv pip install pymatreader
 from pymatreader import read_mat
 mat = read_mat(file_path)
 data = mat["variable_name"]
 
 # For MATLAB tables and strings that scipy and pymatreader cannot read
-# pip install mat-io
+# uv pip install mat-io
 from matio import load_from_mat
 mat = load_from_mat(file_path)
 data = mat["variable_name"]

@@ -1,0 +1,27 @@
+# Policy for the static scan (`tox -e security-static`), merged on top of the
+# scanner's default policy. A list here replaces the default list.
+policy_name: nwb-skills
+policy_version: "1.0"
+preset_base: balanced
+
+# The scanner treats a file as documentation, and is lenient with it, when its
+# path contains a word such as "reference", "examples", "patterns" or "docs".
+# Every file in these skills is instructions that the agent follows, including
+# knowledge/spec-api-reference.md and phases/07-documentation.md, so none of
+# them gets that treatment.
+rule_scoping:
+  doc_path_indicators: []
+  doc_filename_patterns: []
+
+pipeline:
+  demote_in_docs: false
+  demote_instructional: false
+
+  # False positives. Each pattern must match a whole pipeline or a whole code
+  # block. Add an entry only for a command that was reviewed and is harmless,
+  # with the reason. Fix a real risk in the skill instead of listing it here.
+  benign_pipe_targets:
+    # A registry's JSON is read as data by a fixed inline
+    # program (knowledge/external-resources.md). The response is not executed.
+    # The scanner sees only this first line, so review changes to the program.
+    - 'curl -s "https://(www\.ebi\.ac\.uk|api\.ror\.org|api\.crossref\.org)/[^"\s$`]*" \| python -c "'
