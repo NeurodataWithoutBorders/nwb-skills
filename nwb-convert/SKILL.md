@@ -214,4 +214,8 @@ generously — they make the conversation faster and reduce ambiguity.
 11. NEVER write a HED tag from memory, and NEVER invent what a coded value means. Find tags by
     searching the HED schema and validate every string. Take the meaning of a value from the
     lab. Leave a value without HED, or a column without meanings, rather than guess.
+12. NEVER guess a gain, offset, conversion factor, or unit. Take it from the source file, the
+    equipment's documentation, or the user. If none of them has it, follow "Gains and units come
+    from a source" in `knowledge/nwb-best-practices.md`. NEVER switch to a less specific
+    neurodata type to avoid metadata that you do not have.
 </instructions>
